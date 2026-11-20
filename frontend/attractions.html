@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attractions | Smart Tourism</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link href="vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="attractions">
+<div id="nav"></div>
+<main id="main">
+<div class="page-head"><div class="container"><h1>Attractions</h1><p>Forts, beaches, temples, treks and more - with entry fees, timings and ratings.</p></div></div>
+<div class="container section-tight">
+  <form class="filter-bar mb-3" id="filters" role="search"><div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" placeholder="Name or city"></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="destination_id">Destination</label><select class="form-select" id="destination_id" name="destination_id"></select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="category">Category</label><select class="form-select" id="category" name="category"></select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="max_fee">Max entry fee</label><select class="form-select" id="max_fee" name="max_fee">
+      <option value="">Any</option><option value="0">Free only</option><option value="200">₹200</option><option value="500">₹500</option><option value="1500">₹1,500</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="sort">Sort by</label><select class="form-select" id="sort" name="sort">
+      <option value="popularity">Most popular</option><option value="rating">Top rated</option><option value="price">Cheapest</option></select></div>
+  </div></form>
+  <div class="d-flex justify-content-between mb-2"><span class="text-soft" id="count"></span><button class="btn btn-sm btn-ghost" id="reset" type="button">Clear filters</button></div>
+  <div class="row g-3" id="results"></div>
+  <div id="pager"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pages/attractions.js"></script>
+</body>
+</html>

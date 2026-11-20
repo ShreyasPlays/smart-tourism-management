@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restaurants | Smart Tourism</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link href="vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="restaurants">
+<div id="nav"></div>
+<main id="main">
+<div class="page-head"><div class="container"><h1>Restaurants</h1><p>Local food worth travelling for - filter by cuisine, budget and location.</p></div></div>
+<div class="container section-tight">
+  <form class="filter-bar mb-3" id="filters" role="search"><div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label" for="q">Search</label><input class="form-control" id="q" name="q" placeholder="Name, cuisine or city"></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="destination_id">Location</label><select class="form-select" id="destination_id" name="destination_id"></select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="cuisine">Cuisine</label><select class="form-select" id="cuisine" name="cuisine"><option value="">Any cuisine</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="price_range">Budget</label><select class="form-select" id="price_range" name="price_range">
+      <option value="">Any</option><option>Budget</option><option>Mid-range</option><option>Premium</option></select></div>
+    <div class="col-6 col-md-1"><label class="form-label" for="sort">Sort</label><select class="form-select" id="sort" name="sort">
+      <option value="rating">Rating</option><option value="price">Price</option></select></div>
+    <div class="col-6 col-md-1"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="veg" name="veg" value="1">
+      <label class="form-check-label small" for="veg">Pure veg</label></div></div>
+  </div></form>
+  <div class="d-flex justify-content-between mb-2"><span class="text-soft" id="count"></span><button class="btn btn-sm btn-ghost" id="reset" type="button">Clear filters</button></div>
+  <div class="row g-3" id="results"></div>
+  <div id="pager"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pages/restaurants.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My profile | Smart Tourism</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link href="vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="profile">
+<div id="nav"></div>
+<main id="main">
+<div class="page-head"><div class="container"><h1>My profile</h1><p>Keep your details and interests up to date for better recommendations.</p></div></div>
+<div class="container section-tight">
+  <div class="row g-4">
+    <div class="col-lg-4"><div class="panel panel-pad" id="summary">Loading...</div></div>
+    <div class="col-lg-8">
+      <div class="panel panel-pad mb-4">
+        <h2 class="h5 mb-3">Personal information</h2>
+        <form id="profileForm" novalidate><div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="full_name">Full name</label><input class="form-control" id="full_name" name="full_name"></div>
+          <div class="col-md-6"><label class="form-label" for="email">Email</label><input class="form-control" id="email" disabled></div>
+          <div class="col-md-4"><label class="form-label" for="date_of_birth">Date of birth</label><input class="form-control" type="date" id="date_of_birth" name="date_of_birth"></div>
+          <div class="col-md-4"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" name="phone"></div>
+          <div class="col-md-4"><label class="form-label" for="gender">Gender</label><select class="form-select" id="gender" name="gender">
+            <option value="">Prefer not to say</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div class="col-md-6"><label class="form-label" for="city">City</label><input class="form-control" id="city" name="city"></div>
+          <div class="col-12"><span class="form-label d-block">Interests</span><div class="d-flex flex-wrap gap-2 interest-pick" id="interests"></div></div>
+        </div><button class="btn btn-primary mt-3">Save changes</button></form>
+      </div>
+      <div class="panel panel-pad">
+        <h2 class="h5 mb-3">Change password</h2>
+        <form id="pwForm" novalidate><div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="current_password">Current password</label><input class="form-control" type="password" id="current_password" name="current_password" autocomplete="current-password"></div>
+          <div class="col-md-6"><label class="form-label" for="new_password">New password</label><input class="form-control" type="password" id="new_password" name="new_password" autocomplete="new-password"></div>
+        </div><button class="btn btn-outline-primary mt-3">Update password</button></form>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pages/profile.js"></script>
+</body>
+</html>

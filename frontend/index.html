@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | Smart Tourism</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link href="vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="home">
+<div id="nav"></div>
+<main id="main">
+<section class="hero">
+  <div class="container">
+    <h1>Where to next?</h1>
+    <p class="mt-3 mb-4">Explore destinations across India, then let the smart planner pick places, a day-by-day plan and the best travel agency for your dates and budget.</p>
+    <form class="hero-search" action="destinations.html" role="search">
+      <label for="heroQ" class="visually-hidden">Search destinations</label>
+      <input id="heroQ" name="q" placeholder="Try Jaipur, Goa or Kerala" autocomplete="off">
+      <button class="btn btn-accent px-4">Search</button>
+    </form>
+    <div class="d-flex flex-wrap gap-2 mt-3" id="heroChips"></div>
+  </div>
+</section>
+<section class="section-tight bg-white border-bottom">
+  <div class="container"><div class="row g-4 align-items-center">
+    <div class="col-lg-3"><h2 class="h4 mb-0">Plan in three steps</h2></div>
+    <div class="col-md-4 col-lg-3"><strong>1. Tell us about the trip</strong><p class="text-soft small mb-0">Dates, travellers, budget and what you enjoy.</p></div>
+    <div class="col-md-4 col-lg-3"><strong>2. See scored suggestions</strong><p class="text-soft small mb-0">Every pick shows its score and why it was chosen.</p></div>
+    <div class="col-md-4 col-lg-3"><strong>3. Save, book and pay</strong><p class="text-soft small mb-0">Rooms and tickets are held safely while you pay.</p></div>
+  </div></div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+      <h2 class="mb-0">Featured destinations</h2><a href="destinations.html" class="fw-semibold">See all destinations</a>
+    </div>
+    <div class="row g-3" id="featured"></div>
+  </div>
+</section>
+<section class="section pt-0">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+      <h2 class="mb-0">Popular attractions</h2><a href="attractions.html" class="fw-semibold">Browse attractions</a>
+    </div>
+    <div class="row g-3" id="popular"></div>
+  </div>
+</section>
+<section class="section pt-0">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+      <h2 class="mb-0">Upcoming events</h2><a href="events.html" class="fw-semibold">All events</a>
+    </div>
+    <div class="row g-3" id="events"></div>
+  </div>
+</section>
+<section class="section pt-0">
+  <div class="container">
+    <div class="panel panel-pad d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div><h2 class="h4 mb-1">Not sure where to go?</h2>
+        <p class="text-soft mb-0">Give us a budget and dates. We score every destination on your interests, age group, ratings and budget.</p></div>
+      <a class="btn btn-primary btn-lg" href="recommendations.html"><i class="bi bi-stars"></i> Get recommendations</a>
+    </div>
+    <div class="row g-3 mt-1 text-center" id="stats"></div>
+  </div>
+</section>
+</main>
+<div id="footer"></div>
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pages/home.js"></script>
+</body>
+</html>

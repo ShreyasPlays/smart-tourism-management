@@ -1,0 +1,47 @@
+/* Destination detail: overview, attractions, hotels, restaurants, events, agencies, reviews */
+(async () => {
+  const id = +UI.params().id;
+  const box = document.getElementById('detail');
+  let d;
+  try { d = await API.get(`/destinations/${id}`); } catch (e) { box.innerHTML = `<div class="container section">${UI.errorBox(e.message)}</div>`; return; }
+  document.title = `${d.name} | Smart Tourism`;
+  const tab = (key, label, n) => `<li class="nav-item"><button class="nav-link ${key === 'attractions' ? 'active' : ''}" data-bs-toggle="tab"
+    data-bs-target="#t-${key}" type="button">${label}${n !== undefined ? ` <span class="badge text-bg-light">${n}</span>` : ''}</button></li>`;
+  box.innerHTML = `
+  <div class="container pt-4">${UI.cover(d.category, d.category, true)}</div>
+  <div class="container section-tight">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <h1 class="mb-1">${UI.esc(d.name)}</h1>
+        <p class="text-soft mb-2"><i class="bi bi-geo-alt"></i> ${UI.esc(d.city)}, ${UI.esc(d.state)}, ${UI.esc(d.country)}</p>
+        <div class="mb-3">${UI.rating(d.avg_rating, d.review_count)}</div>
+        <p class="measure">${UI.esc(d.description)}</p>
+      </div>
+      <div class="col-lg-4"><div class="panel panel-pad">
+        <dl class="kv mb-3"><dt>Best time</dt><dd>${UI.esc(d.best_time_to_visit || '-')}</dd>
+          <dt>Daily cost</dt><dd>${UI.money(d.avg_daily_cost)} per person</dd>
+          <dt>Popularity</dt><dd>${d.popularity_score}/100</dd>
+          <dt>Theme</dt><dd>${UI.esc(d.category)}</dd></dl>
+        <a class="btn btn-primary w-100 mb-2" href="trip-planner.html?destination_id=${d.destination_id}"><i class="bi bi-plus-lg"></i> Plan a trip here</a>
+        <a class="btn btn-ghost w-100" href="recommendations.html?destination_id=${d.destination_id}"><i class="bi bi-stars"></i> Smart plan for this place</a>
+      </div></div>
+    </div>
+    <ul class="nav nav-tabs mt-4" role="tablist">
+      ${tab('attractions', 'Attractions', d.attractions.length)}${tab('hotels', 'Hotels', d.hotels.length)}
+      ${tab('restaurants', 'Restaurants', d.restaurants.length)}${tab('events', 'Events', d.events.length)}
+      ${tab('agencies', 'Travel agencies', d.agencies.length)}${tab('reviews', 'Reviews')}
+    </ul>
+    <div class="tab-content pt-3">
+      <div class="tab-pane fade show active" id="t-attractions"><div class="row g-3">${d.attractions.map((a) => UI.attractionCard({ ...a, destination: d.name })).join('') || UI.empty('No attractions listed')}</div></div>
+      <div class="tab-pane fade" id="t-hotels"><div class="row g-3">${d.hotels.map((h) => UI.hotelCard({ ...h, destination: d.name })).join('') || UI.empty('No hotels listed')}</div></div>
+      <div class="tab-pane fade" id="t-restaurants"><div class="row g-3">${d.restaurants.map((r) => UI.restaurantCard({ ...r, destination: d.name })).join('') || UI.empty('No restaurants listed')}</div></div>
+      <div class="tab-pane fade" id="t-events"><div class="row g-3">${d.events.map((e) => UI.eventCard({ ...e, destination: d.name, city: d.city })).join('') || UI.empty('No upcoming events', '', 'calendar')}</div></div>
+      <div class="tab-pane fade" id="t-agencies">${d.agencies.length ? `<div class="table-responsive panel"><table class="table mb-0">
+        <thead><tr><th>Agency</th><th>Rating</th><th>Package length</th><th class="text-end">Price / person / day</th></tr></thead><tbody>
+        ${d.agencies.map((a) => `<tr><td class="fw-semibold">${UI.esc(a.name)}</td><td>${UI.rating(a.rating)}</td><td>${a.min_days}-${a.max_days} days</td><td class="text-end">${UI.money(a.price_per_day)}</td></tr>`).join('')}
+        </tbody></table></div><p class="text-soft small mt-2">The best agency for your exact dates and budget is chosen on the trip and recommendation pages.</p>` : UI.empty('No agencies cover this destination', '', 'briefcase')}</div>
+      <div class="tab-pane fade" id="t-reviews"><div id="reviews"></div></div>
+    </div>
+  </div>`;
+  UI.reviews(document.getElementById('reviews'), 'DESTINATION', id);
+})();

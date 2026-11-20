@@ -1,0 +1,23 @@
+# secrets - never commit real passwords
+backend/.env
+.env
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# runtime output
+backend/logs/
+database/backup/dumps/
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/

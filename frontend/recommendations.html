@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart recommendations | Smart Tourism</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link href="vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="recommendations">
+<div id="nav"></div>
+<main id="main">
+<div class="page-head"><div class="container"><h1><i class="bi bi-stars text-warning"></i> Smart trip recommendations</h1>
+  <p>Tell us your budget, dates and interests. Every destination, attraction and travel agency is scored with a transparent weighted formula, so you can see exactly why it was picked.</p></div></div>
+<div class="container section-tight">
+  <form class="panel panel-pad mb-4" id="recForm" novalidate>
+    <div class="row g-3 align-items-end">
+      <div class="col-6 col-md-2"><label class="form-label" for="budget">Total budget (₹)</label><input class="form-control" type="number" min="1000" step="1000" id="budget" name="budget" value="50000" required></div>
+      <div class="col-6 col-md-2"><label class="form-label" for="start_date">Start date</label><input class="form-control" type="date" id="start_date" name="start_date" required></div>
+      <div class="col-4 col-md-1"><label class="form-label" for="days">Days</label><input class="form-control" type="number" min="1" max="30" id="days" name="days" value="4"></div>
+      <div class="col-4 col-md-1"><label class="form-label" for="travelers">People</label><input class="form-control" type="number" min="1" max="20" id="travelers" name="travelers" value="2"></div>
+      <div class="col-4 col-md-2"><label class="form-label" for="state">State</label><select class="form-select" id="state" name="state"></select></div>
+      <div class="col-md-2"><label class="form-label" for="destination_id">Fixed destination</label><select class="form-select" id="destination_id" name="destination_id"></select></div>
+      <div class="col-md-2"><button class="btn btn-accent w-100 btn-lg" id="goBtn"><i class="bi bi-stars"></i> Recommend</button></div>
+      <div class="col-12"><span class="form-label d-block">Interests <span class="text-soft fw-normal small">(defaults to the ones in your profile)</span></span>
+        <div class="d-flex flex-wrap gap-2 interest-pick" id="interests"></div></div>
+    </div>
+  </form>
+  <div id="results"></div>
+</div>
+</main>
+<div id="footer"></div>
+<script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pages/recommendations.js"></script>
+</body>
+</html>

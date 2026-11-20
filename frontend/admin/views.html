@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL views | Smart Tourism</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link href="../vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="../vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../css/style.css" rel="stylesheet">
+</head>
+<body data-page="admin" data-root="../">
+<main id="main" hidden>
+  <p class="text-soft">Live rows from the MySQL views defined in <code>database/views.sql</code>. Pick a view to inspect it.</p>
+  <div class="d-flex flex-wrap gap-2 mb-3" id="viewPicker"></div>
+  <div id="viewDesc" class="mb-3"></div>
+  <div class="panel"><div class="table-responsive" style="max-height:70vh"><table class="table table-sm admin-table align-middle mb-0" id="table"></table></div></div>
+</main>
+<script src="../vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/admin/admin-shell.js"></script>
+<script src="../js/admin/views.js"></script>
+</body>
+</html>
