@@ -61,7 +61,7 @@ def run_file(cur, path, db_name):
 def install(db_name="smart_tourism", sample=True, security=False, quiet=False):
     files = list(ORDER)
     if sample:
-        files.append("sample_data.sql")
+        files.extend(["sample_data.sql", "island_destination.sql"])
     if security:
         files.append("security.sql")
     conn = pymysql.connect(host=Config.DB_HOST, port=Config.DB_PORT, user=Config.DB_ADMIN_USER,

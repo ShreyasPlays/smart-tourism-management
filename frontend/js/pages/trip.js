@@ -53,6 +53,18 @@
         <h2 class="h4">Day-wise itinerary</h2>
         ${past ? '<div class="alert alert-secondary">This trip is in the past - the itinerary is read-only.</div>' : ''}
         <div class="row g-3" id="days">${trip.itinerary.map(dayCol).join('')}</div>
+        ${past ? '' : `<form class="panel panel-pad mt-3" id="journey">
+          <h2 class="h5">Transport & local charges</h2>
+          <div class="row g-2">
+            <label class="col-sm-6">Add to itinerary<select class="form-select" name="kind"><option>Train</option><option>Flight</option><option>Local charge</option></select></label>
+            <label class="col-sm-6">Travel day<select class="form-select" name="day">${trip.itinerary.map(d => `<option value="${d.day_number}">Day ${d.day_number} · ${UI.date(d.plan_date)}</option>`).join('')}</select></label>
+            <label class="col-sm-8"><span id="legLabel">Departure city or station</span><input class="form-control" name="origin" required maxlength="50"></label>
+            <label class="col-sm-4">Quote per person (₹)<input class="form-control" name="fare" type="number" required min="0" max="999999" step="0.01"></label>
+            <label class="col-12" id="serviceLabel">Train or flight number (optional)<input class="form-control" name="service" maxlength="15"></label>
+          </div>
+          <p class="small text-soft mt-2" id="routeAdvice"></p>
+          <a id="compareTravel" target="_blank" rel="noopener noreferrer"></a>
+          <button class="btn btn-primary ms-2">Save to itinerary</button></form>`}
         <h2 class="h4 mt-4">Bookings for this trip</h2>
         <div id="tripBookings">${trip.bookings.length ? trip.bookings.map((b) => `<div class="panel p-3 mb-2 d-flex flex-wrap justify-content-between gap-2 align-items-center">
             <div><strong>${UI.esc(b.item_name)}</strong><div class="small text-soft">${UI.title(b.booking_type)} · ${UI.date(b.service_date)}</div></div>
@@ -61,7 +73,7 @@
         <div class="panel panel-pad mt-2"><h3 class="h6">Stay options in ${UI.esc(trip.destination)}</h3><div class="row g-2">${dest.hotels.slice(0, 4).map((h) => `
           <div class="col-sm-6"><div class="border rounded p-2 d-flex justify-content-between align-items-center gap-2">
             <div><strong class="small">${UI.esc(h.name)}</strong><div class="small text-soft">${h.star_rating}★ · from ${UI.money(h.min_price)}</div></div>
-            <a class="btn btn-sm btn-primary" href="hotel.html?id=${h.hotel_id}&trip_id=${trip.trip_id}&check_in=${trip.start_date}&check_out=${addDays(trip.end_date, trip.duration_days > 1 ? 0 : 1)}">Book</a></div></div>`).join('')}</div></div>
+            <a class="btn btn-sm btn-primary" href="hotel.html?id=${h.hotel_id}&trip_id=${trip.trip_id}&guests=${trip.travelers}&check_in=${trip.start_date}&check_out=${addDays(trip.end_date, trip.duration_days > 1 ? 0 : 1)}">Book</a></div></div>`).join('')}</div></div>
       </div>
       <div class="col-lg-4">
         ${costPanel(trip.estimate)}
@@ -80,6 +92,42 @@
       catch (e) { UI.fail(e); }
     });
     box.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => addDialog(+b.dataset.add, b.dataset.date));
+    const journey = document.getElementById('journey');
+    if (journey) {
+      const compare = document.getElementById('compareTravel');
+      const updateLink = () => {
+        const kind = journey.kind.value;
+        const local = kind === 'Local charge';
+        document.getElementById('serviceLabel').hidden = local;
+        document.getElementById('legLabel').textContent = local ? 'Charge description' : 'Departure city or station';
+        document.getElementById('routeAdvice').textContent = local
+          ? 'Enter an extra such as parking or a peak-season surcharge. Divide group charges by the number of travellers.'
+          : 'Check connections, availability and fare with the provider. Enter the fare you plan to pay.';
+        compare.hidden = local;
+        const date = trip.itinerary.find(d => d.day_number === Number(journey.day.value)).plan_date;
+        const route = `from ${journey.origin.value.trim()} to ${trip.city} on ${date}`;
+        compare.href = kind === 'Flight' ? 'https://www.google.com/travel/flights?q=' + encodeURIComponent('Flights ' + route)
+          : 'https://www.google.com/search?q=' + encodeURIComponent('Indian Railways trains ' + route);
+        compare.textContent = kind === 'Flight' ? 'Compare flights' : 'Find trains and connecting stations';
+      };
+      journey.oninput = updateLink;
+      updateLink();
+      journey.onsubmit = async e => {
+        e.preventDefault();
+        const kind = journey.kind.value;
+        const origin = journey.origin.value.trim();
+        if (!origin) return;
+        const service = journey.service.value.trim();
+        const description = kind === 'Local charge' ? origin : [service, origin + ' → ' + trip.city].filter(Boolean).join(' · ');
+        try {
+          const result = await UI.busy(journey.querySelector('button'), () => API.post('/itineraries', {
+            trip_id: id, day: Number(journey.day.value), item_type: 'CUSTOM',
+            custom_title: (kind + ' · ' + description).slice(0, 120), estimated_cost: Number(journey.fare.value)
+          }));
+          trip = result.trip; render(); UI.toast('Saved to your itinerary and budget');
+        } catch (err) { UI.fail(err); }
+      };
+    }
     if (past) box.querySelectorAll('[data-add],[data-remove]').forEach((b) => { b.disabled = true; });
     document.getElementById('editBtn').onclick = editDialog;
     document.getElementById('delBtn').onclick = async () => {

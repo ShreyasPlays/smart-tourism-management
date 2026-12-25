@@ -76,7 +76,7 @@ def estimate_cost(trip, items):
     budget = trip["budget"]
     return {
         "breakdown": [
-            {"label": "Sightseeing & events", "amount": round(itinerary_cost, 2), "note": "itinerary items x travellers"},
+            {"label": "Itinerary, transport & extras", "amount": round(itinerary_cost, 2), "note": "planned costs per person × travellers"},
             {"label": "Accommodation", "amount": round(stay, 2), "note": stay_note},
             {"label": "Food & local travel", "amount": round(food_local, 2),
              "note": f"Rs. {trip['avg_daily_cost']:,.0f}/person/day"},

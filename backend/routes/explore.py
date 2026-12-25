@@ -10,6 +10,7 @@ from datetime import date
 from flask import Blueprint, jsonify, request
 
 from models.db import fetch_all, fetch_one, paginate
+from services.online_places import online_places
 from utils.errors import ApiError
 from utils.validators import arg_float, arg_int
 
@@ -127,6 +128,14 @@ def destination_detail(did):
 
 
 # ------------------------------------------------------------- attractions
+@bp.get("/destinations/<int:did>/online/<any(agencies,reviews):kind>")
+def destination_online(did, kind):
+    place = fetch_one("SELECT city, state, country FROM destination WHERE destination_id = :id", id=did)
+    if not place:
+        raise ApiError(404, "Destination not found")
+    return jsonify(online_places(place, kind))
+
+
 @bp.get("/attractions")
 def attractions():
     a = request.args

@@ -11,6 +11,14 @@ and review. Administrators manage all data and see an analytics dashboard built 
 
 ![Recommendations](docs/screenshots/05_recommendations.jpg)
 
+### Travel planning additions
+
+Destination pages include local fee reminders, permit links for supported areas, and guides. For an existing sample database, select it in MySQL Workbench and run `database/island_destination.sql` to add Agatti. New sample installations include it automatically.
+
+On a trip, choose a day and transport mode, compare routes, then save the service and quoted fare per person. Use **Local charge** for additional costs. Both appear in the itinerary and its budget. On a hotel page, enter your group size, nightly limit and preferred room type to compare the recommended room and available alternatives.
+
+The destination’s **Reviews** and **Travel agencies** tabs can load live Google Maps results. Enable Places API (New) for a billing-enabled Google Cloud project, restrict a server key to that API, set `GOOGLE_PLACES_API_KEY` in `backend/.env`, and restart Flask. Google Maps links and agency websites are available without a key.
+
 | | |
 |---|---|
 | ![Home](docs/screenshots/01_home.jpg) | ![Admin dashboard](docs/screenshots/09_admin_dashboard.jpg) |
