@@ -369,7 +369,133 @@ const UI = (() => {
   }
   function setUrl(q) { history.replaceState(null, '', location.pathname + (Object.keys(q).length ? '?' + new URLSearchParams(q) : '')); }
 
-  document.addEventListener('DOMContentLoaded', () => { navbar(); footer(); flash(); });
+  // ---------------------------------------------------------- hybrid ML chatbot widget
+  function chatbotWidget() {
+    if (document.getElementById('stChatbot')) return;
+    const CHAT_KEY = 'st_chat_history';
+    const STARTERS = [
+      'What tech stack does this project use?',
+      'Recommend a 4-day trip under 50000',
+      'How does the database prevent double booking?',
+      'How does travel agency matching work?',
+    ];
+
+    const wrap = document.createElement('div');
+    wrap.id = 'stChatbot';
+    wrap.className = 'st-chat-wrap';
+    wrap.innerHTML = `
+      <button type="button" class="st-chat-fab" id="stChatToggle" aria-label="Open project guide chatbot" title="Ask Smart Tourism Guide">
+        <i class="bi bi-chat-dots-fill"></i>
+        <span class="d-none d-sm-inline">Ask AI Guide</span>
+      </button>
+      <section class="st-chat-panel shadow-lg" id="stChatPanel" aria-label="Smart Tourism Assistant" hidden>
+        <header class="st-chat-head">
+          <div>
+            <div class="fw-bold d-flex align-items-center gap-2">
+              <i class="bi bi-stars text-warning"></i> Smart Tourism Guide
+            </div>
+            <div class="st-chat-sub" id="stChatStatus">Hybrid ML + RAG Assistant</div>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn btn-sm text-white-50" id="stChatClear" title="Clear conversation" aria-label="Clear conversation"><i class="bi bi-trash"></i></button>
+            <button type="button" class="btn btn-sm text-white" id="stChatClose" title="Close" aria-label="Close chatbot"><i class="bi bi-x-lg"></i></button>
+          </div>
+        </header>
+        <div class="st-chat-body" id="stChatBody"></div>
+        <form class="st-chat-foot" id="stChatForm">
+          <input class="form-control form-control-sm" id="stChatInput" placeholder="Ask about the project, trips, DB, setup..." maxlength="1000" autocomplete="off" required>
+          <button class="btn btn-primary btn-sm px-3" type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
+        </form>
+      </section>`;
+    document.body.appendChild(wrap);
+
+    const toggle = wrap.querySelector('#stChatToggle');
+    const panel = wrap.querySelector('#stChatPanel');
+    const closeBtn = wrap.querySelector('#stChatClose');
+    const clearBtn = wrap.querySelector('#stChatClear');
+    const body = wrap.querySelector('#stChatBody');
+    const form = wrap.querySelector('#stChatForm');
+    const input = wrap.querySelector('#stChatInput');
+    const statusEl = wrap.querySelector('#stChatStatus');
+
+    const loadHistory = () => { try { return JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]'); } catch (e) { return []; } };
+    const saveHistory = (items) => { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(items.slice(-20))); } catch (e) {} };
+    const formatText = (t) => esc(t).replace(/\n/g, '<br>');
+
+    function renderMessages() {
+      const hist = loadHistory();
+      if (!hist.length) {
+        body.innerHTML = `<div class="st-chat-msg bot">
+          <div>Hi! Ask me anything about this <strong>Smart Tourism Management System</strong> (architecture, MySQL triggers/procedures, setup, scoring) or live destinations and trip recommendations.</div>
+          <div class="st-chat-chips mt-2">${STARTERS.map((q) => `<button type="button" class="st-chat-chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        </div>`;
+        body.querySelectorAll('.st-chat-chip').forEach((b) => { b.onclick = () => sendMessage(b.dataset.q); });
+        return;
+      }
+      body.innerHTML = hist.map((m) => {
+        if (m.role === 'user') return `<div class="st-chat-msg user">${formatText(m.content)}</div>`;
+        const linksHtml = (m.links && m.links.length)
+          ? `<div class="st-chat-links mt-2">${m.links.map((l) => `<a class="btn btn-sm btn-outline-primary" href="${R()}${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div>`
+          : '';
+        const srcHtml = (m.sources && m.sources.length)
+          ? `<div class="st-chat-meta mt-1">Docs: ${m.sources.map((s) => esc(s.source)).filter((v, i, a) => a.indexOf(v) === i).join(', ')}</div>`
+          : '';
+        const metaHtml = m.meta ? `<div class="st-chat-meta mt-1">${esc(m.meta)}</div>` : '';
+        return `<div class="st-chat-msg bot"><div>${formatText(m.content)}</div>${linksHtml}${srcHtml}${metaHtml}</div>`;
+      }).join('');
+      body.scrollTop = body.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      const q = String(text || '').trim();
+      if (!q) return;
+      const hist = loadHistory();
+      const apiHist = hist.slice(-6).map((m) => ({ role: m.role, content: m.content }));
+      hist.push({ role: 'user', content: q });
+      saveHistory(hist);
+      renderMessages();
+      input.value = '';
+
+      const typing = document.createElement('div');
+      typing.className = 'st-chat-msg bot text-soft';
+      typing.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Thinking...';
+      body.appendChild(typing);
+      body.scrollTop = body.scrollHeight;
+
+      try {
+        const res = await API.post('/chat', { message: q, history: apiHist });
+        const meta = `Intent: ${res.intent} (${Math.round((res.confidence || 0) * 100)}%) · ${res.mode}`;
+        hist.push({ role: 'assistant', content: res.reply, links: res.links || [], sources: res.sources || [], meta });
+        saveHistory(hist);
+      } catch (e) {
+        hist.push({ role: 'assistant', content: e.message || 'Unable to reach chatbot API.' });
+        saveHistory(hist);
+      }
+      renderMessages();
+    }
+
+    let statusLoaded = false;
+    async function openPanel() {
+      panel.hidden = false;
+      toggle.hidden = true;
+      renderMessages();
+      input.focus();
+      if (!statusLoaded) {
+        statusLoaded = true;
+        try {
+          const st = await API.get('/chat/status');
+          statusEl.textContent = `${st.ml_model} · ${st.mode}`;
+        } catch (e) { /* keep default label */ }
+      }
+    }
+
+    toggle.onclick = openPanel;
+    closeBtn.onclick = () => { panel.hidden = true; toggle.hidden = false; };
+    clearBtn.onclick = () => { sessionStorage.removeItem(CHAT_KEY); renderMessages(); };
+    form.addEventListener('submit', (e) => { e.preventDefault(); sendMessage(input.value); });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { navbar(); footer(); flash(); chatbotWidget(); });
 
   return { esc, money, date, dateTime, time, isoDate, title, params, debounce, stars, rating, status, icon, cover, loader,
     empty, errorBox, toast, fail, confirmDialog, modal, formData, showErrors, clearErrors, busy, pager, destinationCard,

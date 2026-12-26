@@ -37,6 +37,15 @@ class Config:
     DATABASE_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "database"))
     LOG_FILE = os.path.join(BASE_DIR, "logs", "app.log")
 
+    # --- Hybrid Chatbot LLM (optional; falls back to offline ML + RAG when unset) ---
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
+    OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
+    OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
+    OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").strip().rstrip("/")
+    OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "").strip()
+
     @classmethod
     def database_url(cls, db_name=None, admin=False):
         user = cls.DB_ADMIN_USER if admin else cls.DB_USER

@@ -18,7 +18,7 @@ from flask_cors import CORS
 
 from config import Config
 from models.db import init_engine
-from routes import admin, auth, bookings, explore, recommendations, reviews, trips
+from routes import admin, auth, bookings, chatbot, explore, recommendations, reviews, trips
 from utils.errors import register_error_handlers
 
 
@@ -46,7 +46,7 @@ def create_app(database_url=None):
     CORS(app, resources={r"/api/*": {"origins": "*"}})   # lets you open the HTML via Live Server too
 
     init_engine(database_url)
-    for module in (auth, explore, trips, recommendations, bookings, reviews, admin):
+    for module in (auth, explore, trips, recommendations, bookings, reviews, admin, chatbot):
         app.register_blueprint(module.bp)
     register_error_handlers(app)
     setup_logging(app)
