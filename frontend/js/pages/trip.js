@@ -80,7 +80,7 @@
         ${costPanel(trip.estimate)}
         <div class="panel panel-pad" id="agencyBox">
           <h2 class="h5">Travel agency</h2>
-          ${trip.agency_id ? `<p class="mb-2"><i class="bi bi-briefcase"></i> <strong>${UI.esc(trip.agency_name)}</strong> is handling this trip.</p>
+          ${trip.agency_id ? `<p class="mb-2"><i class="bi bi-briefcase"></i> <button type="button" class="btn btn-link p-0 fw-semibold text-decoration-none align-baseline" data-agency-id="${trip.agency_id}">${UI.esc(trip.agency_name)} <i class="bi bi-info-circle small text-primary"></i></button> is handling this trip.</p>
             <button class="btn btn-sm btn-ghost" id="removeAgency">Remove agency</button>` : '<p class="text-soft mb-2">No agency selected yet.</p>'}
           ${past ? '' : `<button class="btn btn-primary w-100 mt-2" id="findAgency"><i class="bi bi-search"></i> Find the best available agency</button>`}
           <div id="agencyResult" class="mt-3"></div>
@@ -215,7 +215,7 @@
       out.innerHTML = `<p class="small">${UI.esc(r.summary)}</p>` + r.ranking.map((a) => `
         <div class="border rounded p-2 mb-2 ${a.rank === 1 ? 'border-primary' : ''}">
           <div class="d-flex align-items-center gap-2"><span class="rank-badge ${a.rank === 1 ? 'gold' : ''}">${a.rank}</span>
-            <div class="flex-grow-1"><strong>${UI.esc(a.name)}</strong><div class="small text-soft">${UI.money(a.estimated_cost)} · ${a.rating}★</div></div>
+            <div class="flex-grow-1"><button type="button" class="btn btn-link p-0 fw-semibold text-decoration-none text-start" data-agency-id="${a.agency_id}">${UI.esc(a.name)} <i class="bi bi-info-circle small text-primary"></i></button><div class="small text-soft">${UI.money(a.estimated_cost)} · ${a.rating}★</div></div>
             <strong>${a.score_pct}%</strong></div>
           <details class="mt-2 small"><summary>Why this score?</summary><div class="mt-2">${UI.factors(a.breakdown)}${UI.reasons(a.breakdown)}</div></details>
           ${trip.agency_id === a.agency_id ? '<span class="status status-Confirmed mt-2">Selected</span>'

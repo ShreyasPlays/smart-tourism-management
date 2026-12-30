@@ -96,17 +96,16 @@
 
         <div class="panel panel-pad mb-3" id="agencyPanel"><h3 class="h5"><i class="bi bi-briefcase"></i> Best available travel agency</h3>
           ${ag.best ? `<div class="d-flex flex-wrap gap-3 align-items-center mb-2">${UI.scoreRing(ag.best.score_pct)}
-              <div class="flex-grow-1"><div class="h4 mb-0">${UI.esc(ag.best.name)}</div>
+              <div class="flex-grow-1"><div class="h4 mb-0"><button type="button" class="btn btn-link p-0 h4 mb-0 text-decoration-none text-start" data-agency-id="${ag.best.agency_id}">${UI.esc(ag.best.name)} <i class="bi bi-info-circle small text-primary"></i></button></div>
               <div class="small text-soft">${ag.best.rating}★ · ${ag.best.years_experience} yrs · ${UI.money(ag.best.price_per_day)}/person/day · total ${UI.money(ag.best.estimated_cost)}</div></div></div>
             <p class="mb-3">${UI.esc(ag.summary)}</p>
             <div class="row g-3"><div class="col-md-6">${UI.factors(ag.best.breakdown)}</div><div class="col-md-6">${UI.reasons(ag.best.breakdown)}</div></div>
             ${ag.ranking.length > 1 ? `<h4 class="h6 mt-3">Other eligible agencies</h4><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>#</th><th>Agency</th><th>Rating</th><th>Cost</th><th class="text-end">Score</th></tr></thead><tbody>
-              ${ag.ranking.slice(1).map((a) => `<tr><td>${a.rank}</td><td>${UI.esc(a.name)}</td><td>${a.rating}</td><td>${UI.money(a.estimated_cost)}</td><td class="text-end fw-semibold">${a.score_pct}%</td></tr>`).join('')}</tbody></table></div>` : ''}
+              ${ag.ranking.slice(1).map((a) => `<tr><td>${a.rank}</td><td><button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold text-start" data-agency-id="${a.agency_id}">${UI.esc(a.name)}</button></td><td>${a.rating}</td><td>${UI.money(a.estimated_cost)}</td><td class="text-end fw-semibold">${a.score_pct}%</td></tr>`).join('')}</tbody></table></div>` : ''}
             ` : UI.empty('No agency is available', 'No active agency covers this destination with a free slot on your dates.', 'briefcase')}
           ${ag.ineligible.length ? `<details class="small mt-3"><summary>Excluded agencies (${ag.ineligible.length})</summary><ul class="reason-list neg mt-2">${ag.ineligible.map((a) =>
-            `<li><strong>${UI.esc(a.name)}</strong> (${a.rating}★): ${UI.esc(a.reasons.join(', '))}</li>`).join('')}</ul></details>` : ''}
+            `<li><button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none align-baseline" data-agency-id="${a.agency_id}">${UI.esc(a.name)}</button> (${a.rating}★): ${UI.esc(a.reasons.join(', '))}</li>`).join('')}</ul></details>` : ''}
           <details class="small mt-2"><summary>How agencies are matched</summary><p class="mt-2 mb-1"><strong>Eligibility:</strong> ${ag.rules.eligibility.join('; ')}.</p>
-            <p class="mb-1"><strong>Weights:</strong> ${Object.entries(ag.weights).map(([k, v]) => `${k} ${v * 100}%`).join(', ')}.</p>
             <p class="mb-0"><strong>Tie-break:</strong> ${ag.rules.tie_break.join(' → ')}.</p></details>
         </div>
 

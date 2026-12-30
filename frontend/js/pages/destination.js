@@ -57,7 +57,7 @@
       <div class="tab-pane fade" id="t-events"><div class="row g-3">${d.events.map((e) => UI.eventCard({ ...e, destination: d.name, city: d.city })).join('') || UI.empty('No upcoming events', '', 'calendar')}</div></div>
       <div class="tab-pane fade" id="t-agencies">${d.agencies.length ? `<div class="table-responsive panel"><table class="table mb-0">
         <thead><tr><th>Agency</th><th>Rating</th><th>Package length</th><th class="text-end">Price / person / day</th></tr></thead><tbody>
-        ${d.agencies.map((a) => `<tr><td class="fw-semibold">${UI.esc(a.name)}</td><td>${UI.rating(a.rating)}</td><td>${a.min_days}-${a.max_days} days</td><td class="text-end">${UI.money(a.price_per_day)}</td></tr>`).join('')}
+        ${d.agencies.map((a) => `<tr><td><button type="button" class="btn btn-link p-0 fw-semibold text-decoration-none text-start" data-agency-id="${a.agency_id}">${UI.esc(a.name)} <i class="bi bi-info-circle small text-primary"></i></button></td><td>${UI.rating(a.rating)}</td><td>${a.min_days}-${a.max_days} days</td><td class="text-end">${UI.money(a.price_per_day)}</td></tr>`).join('')}
         </tbody></table></div><p class="text-soft small mt-2">The best agency for your exact dates and budget is chosen on the trip and recommendation pages.</p>` : UI.empty('No agencies cover this destination', '', 'briefcase')}</div>
       <div class="tab-pane fade" id="t-reviews"><div id="reviews"></div></div>
     </div>
