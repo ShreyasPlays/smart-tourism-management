@@ -10,6 +10,7 @@ from datetime import date
 from flask import Blueprint, jsonify, request
 
 from models.db import fetch_all, fetch_one, paginate
+from services.agency_profiles import get_trust_profile
 from services.online_places import online_places
 from utils.errors import ApiError
 from utils.validators import arg_float, arg_int
@@ -125,6 +126,40 @@ def destination_detail(did):
                                    FROM agency_service s JOIN travel_agency ta ON ta.agency_id = s.agency_id
                                   WHERE s.destination_id = :id AND ta.is_active ORDER BY ta.rating DESC""", id=did)
     return jsonify(d)
+
+
+@bp.get("/agencies/<int:aid>")
+def agency_detail(aid):
+    a = fetch_one(
+        """SELECT agency_id, name, email, phone, rating, years_experience, description, is_active
+             FROM travel_agency WHERE agency_id = :id""",
+        id=aid,
+    )
+    if not a:
+        raise ApiError(404, "Travel agency not found")
+    a["specialties"] = fetch_all(
+        """SELECT c.category_id, c.name, c.icon
+             FROM agency_specialty sp JOIN category c ON c.category_id = sp.category_id
+            WHERE sp.agency_id = :id ORDER BY c.name""",
+        id=aid,
+    )
+    a["coverage"] = fetch_all(
+        """SELECT d.destination_id, d.name, d.city, d.state, s.price_per_day, s.min_days, s.max_days
+             FROM agency_service s JOIN destination d ON d.destination_id = s.destination_id
+            WHERE s.agency_id = :id ORDER BY d.name""",
+        id=aid,
+    )
+    a["availability"] = fetch_all(
+        """SELECT start_date, end_date, slots_available
+             FROM agency_availability
+            WHERE agency_id = :id AND end_date >= CURDATE() AND slots_available > 0
+            ORDER BY start_date LIMIT 6""",
+        id=aid,
+    )
+    trips_row = fetch_one("SELECT COUNT(*) AS cnt FROM trip WHERE agency_id = :id", id=aid)
+    a["trips_planned"] = int(trips_row["cnt"]) if trips_row else 0
+    a["trust_profile"] = get_trust_profile(a["name"])
+    return jsonify(a)
 
 
 # ------------------------------------------------------------- attractions

@@ -634,12 +634,113 @@ const UI = (() => {
     form.addEventListener('submit', (e) => { e.preventDefault(); sendMessage(input.value); });
   }
 
+  // ---------------------------------------------------------- travel agency trust popup
+  async function openAgencyModal(agencyId) {
+    if (!agencyId) return;
+    const m = modal('Travel agency profile', loader('Loading agency details'), 'modal-lg');
+    const body = m.el.querySelector('.modal-body');
+    try {
+      const a = await API.get(`/agencies/${agencyId}`);
+      const tp = a.trust_profile || {};
+      const langs = (tp.languages || []).join(', ');
+      m.el.querySelector('.modal-title').innerHTML = `<i class="bi bi-briefcase-fill text-primary me-2"></i>${esc(a.name)}`;
+      body.innerHTML = `
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 pb-3 mb-3 border-bottom">
+          <div class="min-w-0">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              ${rating(a.rating)}
+              <span class="badge text-bg-light border"><i class="bi bi-award me-1"></i>${a.years_experience} yrs experience</span>
+              <span class="badge text-bg-light border"><i class="bi bi-map me-1"></i>${a.trips_planned || 0} trips planned</span>
+              ${a.is_active ? '<span class="status status-Confirmed">Active</span>' : '<span class="status status-Cancelled">Inactive</span>'}
+            </div>
+            <p class="mb-0 text-soft">${esc(a.description || '')}</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            ${a.phone ? `<a class="btn btn-sm btn-outline-primary" href="tel:${esc(a.phone)}"><i class="bi bi-telephone me-1"></i>${esc(a.phone)}</a>` : ''}
+            ${a.email ? `<a class="btn btn-sm btn-outline-secondary" href="mailto:${esc(a.email)}"><i class="bi bi-envelope me-1"></i>Email</a>` : ''}
+            ${tp.google_maps_url ? `<a class="btn btn-sm btn-primary" href="${esc(tp.google_maps_url)}" target="_blank" rel="noopener"><i class="bi bi-geo-alt me-1"></i>Google Maps</a>` : ''}
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6 col-md-4"><div class="border rounded-3 p-2 h-100 bg-light-subtle">
+            <div class="small text-soft"><i class="bi bi-building me-1"></i>Operating hub</div>
+            <div class="fw-semibold small">${esc(tp.hub_city || '-')}</div></div></div>
+          <div class="col-sm-6 col-md-4"><div class="border rounded-3 p-2 h-100 bg-light-subtle">
+            <div class="small text-soft"><i class="bi bi-lightning-charge me-1"></i>Response time</div>
+            <div class="fw-semibold small">${esc(tp.response_time || '-')}</div></div></div>
+          <div class="col-sm-6 col-md-4"><div class="border rounded-3 p-2 h-100 bg-light-subtle">
+            <div class="small text-soft"><i class="bi bi-headset me-1"></i>Support hours</div>
+            <div class="fw-semibold small">${esc(tp.support_hours || '-')}</div></div></div>
+          <div class="col-sm-6 col-md-4"><div class="border rounded-3 p-2 h-100 bg-light-subtle">
+            <div class="small text-soft"><i class="bi bi-people me-1"></i>Typical group size</div>
+            <div class="fw-semibold small">${esc(tp.group_size || '-')}</div></div></div>
+          <div class="col-sm-6 col-md-4"><div class="border rounded-3 p-2 h-100 bg-light-subtle">
+            <div class="small text-soft"><i class="bi bi-translate me-1"></i>Languages spoken</div>
+            <div class="fw-semibold small">${esc(langs || '-')}</div></div></div>
+          <div class="col-sm-6 col-md-4"><div class="border rounded-3 p-2 h-100 bg-light-subtle">
+            <div class="small text-soft"><i class="bi bi-compass me-1"></i>Service region</div>
+            <div class="fw-semibold small">${esc(tp.service_area || '-')}</div></div></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <h3 class="h6 mb-2"><i class="bi bi-shield-check text-success me-1"></i>Trust & safety highlights</h3>
+            <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
+              ${(tp.trust_highlights || []).map((t) => `<li><i class="bi bi-check-circle-fill text-success me-2"></i>${esc(t)}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h3 class="h6 mb-2"><i class="bi bi-bag-check text-primary me-1"></i>Typically included</h3>
+            <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
+              ${(tp.inclusions || []).map((t) => `<li><i class="bi bi-dot text-primary"></i>${esc(t)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div class="alert alert-light border small py-2 mb-3">
+          <strong><i class="bi bi-arrow-counterclockwise me-1"></i>Cancellation policy:</strong> ${esc(tp.cancellation_policy || 'Contact agency for terms.')}
+        </div>
+
+        ${a.specialties && a.specialties.length ? `<div class="mb-3">
+          <h3 class="h6 mb-2">Specialties</h3>
+          <div class="d-flex flex-wrap gap-1">${a.specialties.map((s) => `<span class="badge text-bg-light border"><i class="bi bi-${esc(s.icon || 'tag')} text-primary me-1"></i>${esc(s.name)}</span>`).join('')}</div>
+        </div>` : ''}
+
+        ${a.coverage && a.coverage.length ? `<div class="mb-3">
+          <h3 class="h6 mb-2">Destinations covered (${a.coverage.length})</h3>
+          <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Destination</th><th>Package length</th><th class="text-end">Price / person / day</th></tr></thead>
+            <tbody>${a.coverage.map((c) => `<tr><td><strong>${esc(c.name)}</strong> <span class="text-soft small">${esc(c.state)}</span></td>
+              <td class="small">${c.min_days}–${c.max_days} days</td><td class="text-end fw-semibold">${money(c.price_per_day)}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>` : ''}
+
+        ${a.availability && a.availability.length ? `<div class="mb-3">
+          <h3 class="h6 mb-2">Upcoming available windows</h3>
+          <div class="d-flex flex-wrap gap-2">${a.availability.map((w) => `<span class="badge text-bg-light border fw-normal">${date(w.start_date)} – ${date(w.end_date)} · <strong>${w.slots_available}</strong> slot${w.slots_available === 1 ? '' : 's'}</span>`).join('')}</div>
+        </div>` : ''}
+
+        <div class="small text-soft border-top pt-2"><i class="bi bi-info-circle me-1"></i>${esc(tp.verification_note || '')}</div>`;
+    } catch (e) {
+      body.innerHTML = errorBox(e.message || 'Could not load agency details.');
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-agency-id]');
+    if (!trigger) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openAgencyModal(+trigger.dataset.agencyId);
+  });
+
   document.addEventListener('DOMContentLoaded', () => { navbar(); footer(); flash(); chatbotWidget(); });
 
   return { esc, money, date, dateTime, time, isoDate, title, params, debounce, stars, rating, status, icon, cover, loader,
     empty, errorBox, toast, fail, confirmDialog, modal, formData, showErrors, clearErrors, busy, pager, destinationCard,
     attractionCard, hotelCard, restaurantCard, eventCard, scoreRing, factors, reasons, reviews, addToTrip, categories,
-    fillSelect, syncForm, formToQuery, setUrl, navbar, avatar, avatarIdFor, setAvatar, pickAvatar };
+    fillSelect, syncForm, formToQuery, setUrl, navbar, avatar, avatarIdFor, setAvatar, pickAvatar, openAgencyModal };
 })();
 
 /* ---------------------------------------------------------------------
