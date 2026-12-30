@@ -14,7 +14,10 @@ bp = Blueprint("chatbot", __name__, url_prefix="/api/chat")
 
 @bp.get("/status")
 def chat_status():
-    return jsonify(bot.status())
+    context = (request.args.get("context") or "user").strip().lower()
+    if context not in ("admin", "user"):
+        context = "user"
+    return jsonify(bot.status(context=context))
 
 
 @bp.post("")
@@ -24,9 +27,13 @@ def chat():
     message = v.string("message", min_len=1, max_len=1000)
     v.check()
 
+    context = str(body.get("context") or "user").strip().lower()
+    if context not in ("admin", "user"):
+        context = "user"
+
     history = body.get("history")
     if not isinstance(history, list):
         history = []
 
     user = optional_user()
-    return jsonify(bot.answer(message, user=user, history=history))
+    return jsonify(bot.answer(message, user=user, history=history, context=context))
