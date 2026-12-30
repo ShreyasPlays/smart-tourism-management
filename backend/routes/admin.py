@@ -19,6 +19,7 @@ from models.entities import ENTITIES, OPTION_LABEL
 from services import analytics
 from utils.auth import admin_required, hash_password
 from utils.errors import ApiError
+from utils.formatters import format_inr
 from utils.validators import Validator, arg_int
 
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
@@ -152,7 +153,7 @@ def booking_action(btype, bid, action):
         raise ApiError(400, "Booking type must be HOTEL or EVENT")
     if action == "cancel":
         (refund,) = call_proc("CancelBooking", [btype, bid, None], 1)
-        return jsonify({"message": f"Booking cancelled, refund Rs. {refund:,.2f}" if refund else "Booking cancelled"})
+        return jsonify({"message": f"Booking cancelled, refund {format_inr(refund, decimals=2)}" if refund else "Booking cancelled"})
     if action == "complete":
         table = "hotel_booking" if btype == "HOTEL" else "event_booking"
         res = execute(f"UPDATE {table} SET status = 'COMPLETED' WHERE booking_id = :b AND status = 'CONFIRMED'", b=bid)

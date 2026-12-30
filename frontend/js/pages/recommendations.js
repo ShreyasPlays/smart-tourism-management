@@ -44,7 +44,7 @@
       <div class="d-flex gap-3 align-items-center">
         <span class="rank-badge ${d.rank === 1 ? 'gold' : ''}">${d.rank}</span>
         <div class="flex-grow-1 min-w-0"><strong>${UI.esc(d.name)}</strong> <span class="text-soft small">${UI.esc(d.state)} · ${UI.esc(d.category)}</span>
-          <div class="small ${d.within_budget ? 'text-success' : 'text-danger'}">Est. ${UI.money(d.estimated_cost.total)}</div></div>
+          <div class="small ${d.within_budget ? 'text-success' : 'text-danger'}">Baseline ~${UI.money(d.estimated_cost.total)}</div></div>
         ${UI.scoreRing(d.score_pct)}</div>
       <details class="mt-2 small"><summary>Score breakdown</summary><div class="mt-2">${UI.factors(d.breakdown)}${UI.reasons(d.breakdown)}</div></details></div>`;
   }
@@ -84,12 +84,13 @@
             <div class="budget-bar my-2">${b.breakdown.map((x, i) => `<i style="width:${100 * x.amount / totalBar}%;background:${COLORS[i]}"></i>`).join('')}</div>
             <table class="table table-sm money-table mb-0"><tbody>${b.breakdown.map((x, i) => `<tr><td><span class="legend-dot" style="background:${COLORS[i]}"></span>${x.label}</td><td>${UI.money(x.amount)}</td></tr>`).join('')}
             <tr><td class="fw-bold">${b.within_budget ? 'Left over' : 'Over budget by'}</td><td class="fw-bold ${b.within_budget ? 'text-success' : 'text-danger'}">${UI.money(Math.abs(b.remaining))}</td></tr></tbody></table>
+            <div class="text-soft small mt-2">Based on the selected hotel, local expenses, and planned itinerary (quick destination estimates use the cheapest room and average fees).</div>
             ${b.agency_cost ? `<p class="small mt-2 mb-0 ${b.within_budget_with_agency ? 'text-soft' : 'text-danger'}"><i class="bi bi-briefcase"></i> Optional guided package: + ${UI.money(b.agency_cost)}
               = ${UI.money(b.total)} ${b.within_budget_with_agency ? '(still within budget)' : '(over budget with the agency)'}</p>` : ''}</div></div>
           <div class="col-md-6"><div class="panel panel-pad h-100"><h3 class="h5">Recommended stay</h3>
-            ${h ? `<strong>${UI.esc(h.name)}</strong><div>${UI.stars(h.star_rating)} <span class="small text-soft">guest rating ${Number(h.avg_rating).toFixed(1)}</span></div>
-              <p class="small text-soft mt-2">${UI.money(h.price_per_night)}/night × ${h.nights} night(s) × ${h.rooms} room(s) = <strong>${UI.money(h.stay_cost)}</strong>.
-              Chosen as the best-rated hotel whose stay keeps within ~40% of your budget.</p>
+            ${h ? `<strong>${UI.esc(h.name)}</strong><div>${UI.stars(h.star_rating)} <span class="small text-soft">guest rating ${Number(h.avg_rating).toFixed(1)}${h.score_pct ? ` · match ${h.score_pct}%` : ''}</span></div>
+              <p class="small text-soft mt-2">${UI.money(h.price_per_night)}/night × ${UI.plural(h.nights, 'night')} × ${UI.plural(h.rooms, 'room')} = <strong>${UI.money(h.stay_cost)}</strong>.
+              Selected using our hotel recommender score (rating, budget fit, star rating, and availability).</p>
               <a class="btn btn-sm btn-outline-primary" href="hotel.html?id=${h.hotel_id}&check_in=${r.request.start_date}&check_out=${r.request.end_date}">View rooms</a>`
               : '<p class="text-soft">No hotel with free rooms found.</p>'}</div></div>
         </div>

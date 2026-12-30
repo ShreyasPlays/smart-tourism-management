@@ -1,13 +1,18 @@
 """
-Explainable recommendation engine (no ML model - weighted scoring).
+Explainable recommendation engine backed by scikit-learn Linear Regression weights.
+
+Weights are learned via positive-constrained Linear Regression trained on clearly
+labeled synthetic preference datasets (backend/data/synthetic/, 2,400 records per task)
+and auto-loaded from backend/model/recommender_model.joblib with safe fallback defaults.
 
 1. Age-group classification     : from date of birth
 2. Destination recommendation   : rating, popularity, interest match,
                                   budget compatibility, age suitability
 3. Attraction recommendation    : interest match, rating, popularity, budget
-4. Suggested itinerary          : greedy day-wise schedule of top attractions
+4. Hotel recommendation         : rating, star rating, budget fit, availability
+5. Suggested itinerary          : greedy day-wise schedule of top attractions
                                   + events that run during the trip
-5. Best travel agency           : see agency_matcher.py
+6. Best travel agency           : see agency_matcher.py
 
 Every score is in [0, 1] and every factor comes with a plain-English reason,
 so the frontend can show WHY something was recommended.
@@ -15,7 +20,9 @@ so the frontend can show WHY something was recommended.
 import math
 from datetime import date, timedelta
 
+from model.model_loader import get_model_info, get_weights
 from models.db import fetch_all
+from utils.formatters import format_inr
 
 # --------------------------------------------------------------- age groups
 AGE_GROUPS = [  # (upper bound exclusive, name) - same as SQL fn_age_group()
@@ -38,10 +45,19 @@ AGE_AFFINITY = {
                     "Wildlife": .6, "Beach": .5, "Shopping": .5, "Adventure": .2, "Nightlife": .1},
 }
 
-DEST_WEIGHTS = {"interest": 0.30, "rating": 0.25, "budget": 0.20, "popularity": 0.15, "age": 0.10}
-ATTR_WEIGHTS = {"interest": 0.40, "rating": 0.25, "popularity": 0.20, "budget": 0.15}
+DEFAULT_DEST_WEIGHTS = {"interest": 0.30, "rating": 0.25, "budget": 0.20, "popularity": 0.15, "age": 0.10}
+DEFAULT_ATTR_WEIGHTS = {"interest": 0.40, "rating": 0.25, "popularity": 0.20, "budget": 0.15}
+DEFAULT_HOTEL_WEIGHTS = {"rating": 0.36, "stars": 0.22, "budget": 0.28, "availability": 0.14}
+
+DEST_WEIGHTS = get_weights("destinations", DEFAULT_DEST_WEIGHTS)
+ATTR_WEIGHTS = get_weights("attractions", DEFAULT_ATTR_WEIGHTS)
+HOTEL_WEIGHTS = get_weights("hotels", DEFAULT_HOTEL_WEIGHTS)
 DAY_HOURS = 8          # sightseeing hours planned per day
 DAY_START = 9          # first activity at 09:00
+
+
+def model_info():
+    return get_model_info()
 
 
 def age_of(dob, today=None):
@@ -61,7 +77,7 @@ def affinity(group, category):
 
 
 def rupees(x):
-    return f"Rs. {x:,.0f}"
+    return format_inr(x)
 
 
 # ------------------------------------------------------------ cost estimate
@@ -280,19 +296,33 @@ def events_during(destination_id, start_date, end_date):
 
 
 def recommend_hotel(destination_id, budget, days, travelers):
-    """Best-rated hotel whose cheapest suitable room keeps stay under ~40% of budget."""
+    """Score hotels with the LR-learned hotel weights (rating, stars, budget, availability)."""
     nights = max(days - 1, 1)
     rooms_needed = math.ceil(travelers / 2)
     rows = fetch_all("""
-        SELECT h.hotel_id, h.name, h.star_rating, h.avg_rating, MIN(r.price_per_night) AS price_per_night
+        SELECT h.hotel_id, h.name, h.star_rating, h.avg_rating,
+               MIN(r.price_per_night) AS price_per_night,
+               SUM(r.available_rooms) AS rooms_free
           FROM hotel h JOIN hotel_room r ON r.hotel_id = h.hotel_id
          WHERE h.destination_id = :d AND r.available_rooms > 0
          GROUP BY h.hotel_id, h.name, h.star_rating, h.avg_rating""", d=destination_id)
     if not rows:
         return None
+    target_stay = max(0.4 * budget, 1.0)
+    weights = get_weights("hotels", DEFAULT_HOTEL_WEIGHTS)
+    scored = []
     for h in rows:
-        h["stay_cost"] = h["price_per_night"] * nights * rooms_needed
-    affordable = [h for h in rows if h["stay_cost"] <= 0.4 * budget] or sorted(rows, key=lambda h: h["stay_cost"])[:1]
-    best = max(affordable, key=lambda h: (h["avg_rating"], h["star_rating"], -h["stay_cost"]))
-    best["nights"], best["rooms"] = nights, rooms_needed
-    return best
+        stay_cost = h["price_per_night"] * nights * rooms_needed
+        s_rating = float(h["avg_rating"] or 3.5) / 5.0
+        s_stars = float(h["star_rating"] or 3) / 5.0
+        s_budget = 1.0 if stay_cost <= target_stay else max(0.0, 1.0 - (stay_cost - target_stay) / target_stay)
+        s_avail = min(float(h["rooms_free"] or 0), 10.0) / 10.0
+        parts = {"rating": s_rating, "stars": s_stars, "budget": s_budget, "availability": s_avail}
+        total = sum(weights[k] * v for k, v in parts.items())
+        h["stay_cost"] = stay_cost
+        h["nights"] = nights
+        h["rooms"] = rooms_needed
+        h["score"] = round(total, 4)
+        h["score_pct"] = round(total * 100, 1)
+        scored.append(h)
+    return max(scored, key=lambda h: (h["score"], h["avg_rating"], -h["stay_cost"]))

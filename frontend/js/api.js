@@ -56,10 +56,12 @@
     const token = Auth.token(scope);
     if (token) headers['Authorization'] = 'Bearer ' + token;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const skipSync = method === 'GET' || /^\/(auth\/(login|logout)|chat|recommendations)(\/|$)/.test(path);
     let res;
     try {
       res = await fetch(BASE + path + query(params), {
-        method, headers, body: body !== undefined ? JSON.stringify(body) : undefined,
+        method, headers, cache: 'no-store',
+        body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch (e) {
       throw new ApiError('Cannot reach the server. Is the Flask backend running (python app.py)?', 0);
@@ -75,6 +77,9 @@
         }
       }
       throw new ApiError((data && data.error) || `Request failed (${res.status})`, res.status, data && data.details);
+    }
+    if (!skipSync) {
+      store('st_data_sync', JSON.stringify({ path, method, ts: Date.now() }));
     }
     return data;
   }

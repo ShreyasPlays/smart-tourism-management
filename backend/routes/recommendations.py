@@ -24,6 +24,12 @@ from utils.validators import Validator
 bp = Blueprint("recommendations", __name__, url_prefix="/api/recommendations")
 
 
+@bp.get("/model")
+def recommender_model_info():
+    """Expose trained Linear Regression weights, metrics, and synthetic-data disclosure."""
+    return jsonify(rec.model_info())
+
+
 @bp.post("")
 @login_required
 def recommend():
@@ -83,6 +89,11 @@ def recommend():
         "request": {"budget": budget, "start_date": start.isoformat(), "end_date": end.isoformat(),
                     "days": days, "travelers": travelers},
         "weights": rec.DEST_WEIGHTS,
+        "model_info": {
+            "algorithm": rec.model_info().get("algorithm"),
+            "dataset_type": rec.model_info().get("dataset_type"),
+            "total_samples": rec.model_info().get("total_samples"),
+        },
         "destinations": ranked,
         "recommended_destination": chosen,
         "recommended_attractions": attractions[: max(days * 2, 4)],

@@ -91,9 +91,9 @@
       if (opt.capacity * q.rooms < +d.guests) { quoteEl.textContent = 'Select more rooms or a room type that fits your group.'; return; }
       bookBtn.disabled = !opt.can_book;
       quoteEl.innerHTML = opt.can_book
-        ? `<div class="d-flex justify-content-between"><span>${UI.money(opt.price_per_night)} × ${q.nights} night${q.nights > 1 ? 's' : ''} × ${q.rooms} room${q.rooms > 1 ? 's' : ''}</span><strong class="price">${UI.money(opt.quote)}</strong></div>
-           <div class="small text-soft mt-1">${opt.available_rooms} room(s) of this type available</div>`
-        : `<span class="text-danger fw-semibold">Only ${opt.available_rooms} room(s) of this type left.</span>`;
+        ? `<div class="d-flex justify-content-between"><span>${UI.money(opt.price_per_night)} × ${UI.plural(q.nights, 'night')} × ${UI.plural(q.rooms, 'room')}</span><strong class="price">${UI.money(opt.quote)}</strong></div>
+           <div class="small text-soft mt-1">${UI.plural(opt.available_rooms, 'room')} of this type available</div>`
+        : `<span class="text-danger fw-semibold">Only ${UI.plural(opt.available_rooms, 'room')} of this type left.</span>`;
     } catch (e) { if (current === revision) quoteEl.innerHTML = `<span class="text-danger">${UI.esc(e.message)}</span>`; }
   }
   form.addEventListener('change', quote);

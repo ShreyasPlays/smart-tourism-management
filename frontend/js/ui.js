@@ -10,6 +10,7 @@ const UI = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => (n === null || n === undefined || isNaN(n)) ? '-' :
     '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  const plural = (n, singular, pluralForm) => `${Number(n)} ${Number(n) === 1 ? singular : (pluralForm || singular + 's')}`;
   const date = (d, opts) => d ? new Date(String(d).replace(' ', 'T')).toLocaleDateString('en-IN',
     opts || { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
   const dateTime = (d) => d ? new Date(String(d).replace(' ', 'T')).toLocaleString('en-IN',
@@ -735,9 +736,37 @@ const UI = (() => {
     openAgencyModal(+trigger.dataset.agencyId);
   });
 
+  // Cross-tab update notice: when another tab mutates data, offer a safe one-click refresh
+  // without wiping out any open modal, form input, or active chat.
+  let _syncToastShown = false;
+  window.addEventListener('storage', (e) => {
+    if (e.key !== 'st_data_sync' || !e.newValue || _syncToastShown) return;
+    _syncToastShown = true;
+    let area = document.querySelector('.toast-area');
+    if (!area) { area = document.createElement('div'); area.className = 'toast-area'; document.body.appendChild(area); }
+    const el = document.createElement('div');
+    el.className = 'toast align-items-center border-0 text-bg-dark show';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="d-flex align-items-center gap-2 px-2 py-1">
+      <div class="toast-body py-2"><i class="bi bi-arrow-repeat me-1 text-warning"></i>Updated in another tab.</div>
+      <button type="button" class="btn btn-sm btn-warning py-0 px-2" data-sync-refresh>Refresh</button>
+      <button type="button" class="btn-close btn-close-white me-1" data-bs-dismiss="toast" aria-label="Dismiss"></button></div>`;
+    area.appendChild(el);
+    el.querySelector('[data-sync-refresh]').onclick = () => location.reload();
+    el.querySelector('.btn-close').onclick = () => { el.remove(); _syncToastShown = false; };
+  });
+
+  // Global fix: prevent Bootstrap's aria-hidden focus warning on every modal across the app
+  document.addEventListener('hide.bs.modal', (e) => {
+    const active = document.activeElement;
+    if (active && e.target && e.target.contains(active) && typeof active.blur === 'function') {
+      active.blur();
+    }
+  });
+
   document.addEventListener('DOMContentLoaded', () => { navbar(); footer(); flash(); chatbotWidget(); });
 
-  return { esc, money, date, dateTime, time, isoDate, title, params, debounce, stars, rating, status, icon, cover, loader,
+  return { esc, money, plural, date, dateTime, time, isoDate, title, params, debounce, stars, rating, status, icon, cover, loader,
     empty, errorBox, toast, fail, confirmDialog, modal, formData, showErrors, clearErrors, busy, pager, destinationCard,
     attractionCard, hotelCard, restaurantCard, eventCard, scoreRing, factors, reasons, reviews, addToTrip, categories,
     fillSelect, syncForm, formToQuery, setUrl, navbar, avatar, avatarIdFor, setAvatar, pickAvatar, openAgencyModal };
