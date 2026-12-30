@@ -52,8 +52,10 @@ def create_app(database_url=None):
     setup_logging(app)
 
     @app.after_request
-    def no_stale_frontend(resp):
-        if Config.DEBUG and not request.path.startswith("/api/"):
+    def no_stale_responses(resp):
+        if request.path.startswith("/api/"):
+            resp.headers["Cache-Control"] = "no-store, max-age=0"
+        elif Config.DEBUG:
             resp.headers["Cache-Control"] = "no-store, max-age=0"
         return resp
 

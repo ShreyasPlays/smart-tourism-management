@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import create_app  # noqa: E402
 from config import Config  # noqa: E402
-from ml.train_chatbot import train_all  # noqa: E402
+from model.train_chatbot import train_all  # noqa: E402
 from services import chatbot as bot  # noqa: E402
 
 

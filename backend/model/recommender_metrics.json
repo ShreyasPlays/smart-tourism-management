@@ -1,0 +1,140 @@
+{
+  "algorithm": "LinearRegression(positive=True) \u2014 scikit-learn",
+  "dataset_type": "synthetic",
+  "disclaimer": "Weights are learned from clearly labeled synthetic CSV datasets in backend/data/synthetic/ to calibrate recommendations until real user interaction logs are collected.",
+  "total_samples": 9600,
+  "trained_at": "2026-12-30T11:44:34+00:00",
+  "seed": 42,
+  "weights": {
+    "destinations": {
+      "interest": 0.2942,
+      "rating": 0.2417,
+      "budget": 0.2076,
+      "popularity": 0.148,
+      "age": 0.1085
+    },
+    "agencies": {
+      "price": 0.2897,
+      "rating": 0.2546,
+      "itinerary": 0.244,
+      "availability": 0.1065,
+      "experience": 0.1052
+    },
+    "hotels": {
+      "rating": 0.3474,
+      "stars": 0.2094,
+      "budget": 0.2957,
+      "availability": 0.1475
+    },
+    "attractions": {
+      "interest": 0.4109,
+      "rating": 0.2465,
+      "popularity": 0.192,
+      "budget": 0.1506
+    }
+  },
+  "metrics": {
+    "destinations": {
+      "samples": 2400,
+      "train_samples": 1920,
+      "test_samples": 480,
+      "r2": 0.8038,
+      "cv_r2_mean": 0.8,
+      "cv_r2_std": 0.0142,
+      "mae": 0.0398,
+      "rmse": 0.0503,
+      "intercept": -0.00372,
+      "raw_coefficients": {
+        "interest": 0.29623,
+        "rating": 0.24333,
+        "budget": 0.209,
+        "popularity": 0.14898,
+        "age": 0.1092
+      },
+      "learned_weights": {
+        "interest": 0.2942,
+        "rating": 0.2417,
+        "budget": 0.2076,
+        "popularity": 0.148,
+        "age": 0.1085
+      },
+      "dataset_file": "data/synthetic/synthetic_destination_preferences.csv"
+    },
+    "agencies": {
+      "samples": 2400,
+      "train_samples": 1920,
+      "test_samples": 480,
+      "r2": 0.7974,
+      "cv_r2_mean": 0.7924,
+      "cv_r2_std": 0.0131,
+      "mae": 0.0392,
+      "rmse": 0.0485,
+      "intercept": 0.00592,
+      "raw_coefficients": {
+        "price": 0.28694,
+        "rating": 0.25226,
+        "itinerary": 0.24176,
+        "availability": 0.1055,
+        "experience": 0.10427
+      },
+      "learned_weights": {
+        "price": 0.2897,
+        "rating": 0.2546,
+        "itinerary": 0.244,
+        "availability": 0.1065,
+        "experience": 0.1052
+      },
+      "dataset_file": "data/synthetic/synthetic_agency_preferences.csv"
+    },
+    "hotels": {
+      "samples": 2400,
+      "train_samples": 1920,
+      "test_samples": 480,
+      "r2": 0.7285,
+      "cv_r2_mean": 0.7608,
+      "cv_r2_std": 0.0198,
+      "mae": 0.0449,
+      "rmse": 0.0549,
+      "intercept": 0.00706,
+      "raw_coefficients": {
+        "rating": 0.34474,
+        "stars": 0.20781,
+        "budget": 0.29345,
+        "availability": 0.14633
+      },
+      "learned_weights": {
+        "rating": 0.3474,
+        "stars": 0.2094,
+        "budget": 0.2957,
+        "availability": 0.1475
+      },
+      "dataset_file": "data/synthetic/synthetic_hotel_preferences.csv"
+    },
+    "attractions": {
+      "samples": 2400,
+      "train_samples": 1920,
+      "test_samples": 480,
+      "r2": 0.8546,
+      "cv_r2_mean": 0.848,
+      "cv_r2_std": 0.0093,
+      "mae": 0.0396,
+      "rmse": 0.0493,
+      "intercept": 0.00075,
+      "raw_coefficients": {
+        "interest": 0.41047,
+        "rating": 0.24623,
+        "popularity": 0.19182,
+        "budget": 0.15041
+      },
+      "learned_weights": {
+        "interest": 0.4109,
+        "rating": 0.2465,
+        "popularity": 0.192,
+        "budget": 0.1506
+      },
+      "dataset_file": "data/synthetic/synthetic_attraction_preferences.csv"
+    }
+  },
+  "model_file": "model/recommender_model.joblib",
+  "snapshot_db": "data/smart_tourism.db"
+}

@@ -2,6 +2,7 @@
 import math
 
 from models.db import fetch_all, fetch_one
+from utils.formatters import format_inr, plural
 from utils.errors import ApiError
 
 
@@ -61,8 +62,9 @@ def estimate_cost(trip, items):
     else:
         cheapest = fetch_one("""SELECT MIN(r.price_per_night) AS p FROM hotel h JOIN hotel_room r ON r.hotel_id = h.hotel_id
                                  WHERE h.destination_id = :d""", d=trip["destination_id"])["p"] or 2500
-        stay = cheapest * nights * math.ceil(travelers / 2)
-        stay_note = f"estimate: cheapest room x {nights} night(s) x {math.ceil(travelers / 2)} room(s)"
+        rooms_needed = math.ceil(travelers / 2)
+        stay = cheapest * nights * rooms_needed
+        stay_note = f"estimate: cheapest room × {plural(nights, 'night')} × {plural(rooms_needed, 'room')}"
 
     food_local = trip["avg_daily_cost"] * days * travelers
 
@@ -79,7 +81,7 @@ def estimate_cost(trip, items):
             {"label": "Itinerary, transport & extras", "amount": round(itinerary_cost, 2), "note": "planned costs per person × travellers"},
             {"label": "Accommodation", "amount": round(stay, 2), "note": stay_note},
             {"label": "Food & local travel", "amount": round(food_local, 2),
-             "note": f"Rs. {trip['avg_daily_cost']:,.0f}/person/day"},
+             "note": f"{format_inr(trip['avg_daily_cost'])}/person/day"},
             {"label": "Travel agency", "amount": round(agency, 2),
              "note": trip.get("agency_name") or "no agency selected"},
         ],

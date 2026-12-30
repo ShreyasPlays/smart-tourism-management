@@ -25,9 +25,12 @@ STEP 3  Tie-breaking (applied in order when scores are equal to 4 d.p.):
 So an agency is never picked just because it has the highest rating: a
 cheaper, available, better-fitting agency can (and often does) win.
 """
+from model.model_loader import get_weights
 from models.db import fetch_all
+from utils.formatters import format_inr, plural
 
-WEIGHTS = {"price": 0.30, "rating": 0.25, "itinerary": 0.25, "availability": 0.10, "experience": 0.10}
+DEFAULT_WEIGHTS = {"price": 0.30, "rating": 0.25, "itinerary": 0.25, "availability": 0.10, "experience": 0.10}
+WEIGHTS = get_weights("agencies", DEFAULT_WEIGHTS)
 PRICE_FULL, PRICE_ZERO = 0.30, 0.70
 
 
@@ -93,14 +96,14 @@ def match_agencies(destination_id, start_date, end_date, travelers, budget, them
         total = round(sum(WEIGHTS[k] * v for k, v in parts.items()), 4)
         matched_specs = sorted(themes & specs)
         explanation = {
-            "price": f"Agency cost Rs. {cost:,.0f} = {share * 100:.0f}% of your budget",
+            "price": f"Agency cost {format_inr(cost)} = {share * 100:.0f}% of your budget",
             "rating": f"Rated {a['rating']:.1f}/5",
             "itinerary": (f"{days}-day trip {'fits' if dur == 1 else 'is outside'} their "
                           f"{a['min_days']}-{a['max_days']} day packages; "
                           + (f"specialises in {', '.join(matched_specs)}" if matched_specs
                              else "no matching specialities")),
-            "availability": f"{a['slots']} slot(s) free for your dates",
-            "experience": f"{a['years_experience']} years of experience",
+            "availability": f"{plural(a['slots'], 'slot')} free for your dates",
+            "experience": f"{plural(a['years_experience'], 'year')} of experience",
         }
         eligible.append({
             "agency_id": a["agency_id"], "name": a["name"], "rating": a["rating"],

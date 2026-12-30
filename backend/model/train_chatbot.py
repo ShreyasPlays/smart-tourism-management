@@ -3,7 +3,7 @@ Train the scikit-learn intent classifier and build the project documentation RAG
 
 Run standalone:
     cd backend
-    python -m ml.train_chatbot
+    python -m model.train_chatbot
 """
 import os
 import re
@@ -14,7 +14,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-from ml.intent_dataset import INTENT_EXAMPLES
+from model.intent_dataset import INTENT_EXAMPLES
 
 ML_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKEND_DIR = os.path.dirname(ML_DIR)

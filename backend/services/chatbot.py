@@ -25,10 +25,11 @@ import joblib
 from sklearn.metrics.pairwise import cosine_similarity
 
 from config import Config
-from ml.train_chatbot import MODEL_PATH, RAG_PATH, build_rag_index, train_intent_model
+from model.train_chatbot import MODEL_PATH, RAG_PATH, build_rag_index, train_intent_model
 from models.db import fetch_all
 from services import recommendation as rec
 from services.agency_matcher import match_agencies
+from utils.formatters import format_inr
 
 CATEGORIES = [
     "Beach", "Heritage", "Adventure", "Nature", "Spiritual",
@@ -361,7 +362,7 @@ def _safe_rows(sql):
 
 
 def _inr(amount):
-    return f"₹{float(amount or 0):,.0f}"
+    return format_inr(amount)
 
 
 def _has_word(text, *words):

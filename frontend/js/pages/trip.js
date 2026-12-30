@@ -45,7 +45,7 @@
       <div><a class="small" href="trip-planner.html"><i class="bi bi-arrow-left"></i> My trips</a>
         <h1 class="mt-1">${UI.esc(trip.title)} ${UI.status(trip.status)}</h1>
         <p><i class="bi bi-geo-alt"></i> <a href="destination.html?id=${trip.destination_id}">${UI.esc(trip.destination)}</a>, ${UI.esc(trip.state)} ·
-          ${UI.date(trip.start_date)} - ${UI.date(trip.end_date)} · <strong>${trip.duration_days} days</strong> · ${trip.travelers} traveller(s)</p></div>
+          ${UI.date(trip.start_date)} - ${UI.date(trip.end_date)} · <strong>${UI.plural(trip.duration_days, 'day')}</strong> · ${UI.plural(trip.travelers, 'traveller')}</p></div>
       <div class="d-flex gap-2"><button class="btn btn-ghost" id="editBtn"><i class="bi bi-pencil"></i> Edit trip</button>
         <button class="btn btn-ghost text-danger" id="delBtn"><i class="bi bi-trash"></i></button></div></div></div>
     <div class="container section-tight"><div class="row g-4">

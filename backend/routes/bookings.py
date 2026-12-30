@@ -11,6 +11,7 @@ from flask import Blueprint, g, jsonify, request
 from models.db import call_proc, fetch_all, fetch_one
 from utils.auth import login_required
 from utils.errors import ApiError
+from utils.formatters import format_inr
 from utils.validators import Validator
 
 bp = Blueprint("bookings", __name__, url_prefix="/api")
@@ -87,7 +88,7 @@ def cancel_booking():
     bid = v.integer("booking_id", min_value=1)
     v.check()
     (refund,) = call_proc("CancelBooking", [btype, bid, g.user["user_id"]], 1)
-    return jsonify({"message": "Booking cancelled" + (f" - Rs. {refund:,.2f} will be refunded" if refund else ""),
+    return jsonify({"message": "Booking cancelled" + (f" - {format_inr(refund, decimals=2)} will be refunded" if refund else ""),
                     "refund": refund, "booking": _booking_detail(btype, bid)})
 
 
