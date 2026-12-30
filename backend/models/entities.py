@@ -34,7 +34,7 @@ ENTITIES = {
     "categories": {
         "singular": "category", "label": "Categories", "table": "category", "pk": "category_id", "icon": "tags",
         "list_sql": "SELECT c.* FROM category c", "search": ["c.name"],
-        "columns": ["category_id", "name", "icon"],
+        "columns": ["category_id", "name"],
         "fields": [F("name", "Name", required=True), F("icon", "Bootstrap icon name")],
     },
     "destinations": {

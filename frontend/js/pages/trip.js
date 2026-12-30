@@ -58,7 +58,8 @@
           <div class="row g-2">
             <label class="col-sm-6">Add to itinerary<select class="form-select" name="kind"><option>Train</option><option>Flight</option><option>Local charge</option></select></label>
             <label class="col-sm-6">Travel day<select class="form-select" name="day">${trip.itinerary.map(d => `<option value="${d.day_number}">Day ${d.day_number} · ${UI.date(d.plan_date)}</option>`).join('')}</select></label>
-            <label class="col-sm-8"><span id="legLabel">Departure city or station</span><input class="form-control" name="origin" required maxlength="50"></label>
+            <label class="col-sm-4" id="legWrap"><span id="legLabel">From (departure city or station)</span><input class="form-control" name="origin" required maxlength="50"></label>
+            <label class="col-sm-4" id="destWrap">To (destination)<input class="form-control" value="${UI.esc(trip.city)}" readonly></label>
             <label class="col-sm-4">Quote per person (₹)<input class="form-control" name="fare" type="number" required min="0" max="999999" step="0.01"></label>
             <label class="col-12" id="serviceLabel">Train or flight number (optional)<input class="form-control" name="service" maxlength="15"></label>
           </div>
@@ -99,7 +100,9 @@
         const kind = journey.kind.value;
         const local = kind === 'Local charge';
         document.getElementById('serviceLabel').hidden = local;
-        document.getElementById('legLabel').textContent = local ? 'Charge description' : 'Departure city or station';
+        document.getElementById('destWrap').hidden = local;
+        document.getElementById('legWrap').className = local ? 'col-sm-8' : 'col-sm-4';
+        document.getElementById('legLabel').textContent = local ? 'Charge description' : 'From (departure city or station)';
         document.getElementById('routeAdvice').textContent = local
           ? 'Enter an extra such as parking or a peak-season surcharge. Divide group charges by the number of travellers.'
           : 'Check connections, availability and fare with the provider. Enter the fare you plan to pay.';

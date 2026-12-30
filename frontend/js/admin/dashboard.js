@@ -51,11 +51,6 @@
       { label: 'Average per tourist', data: d.spending.by_age_group.map((x) => x.avg_spent), backgroundColor: C.ink }] },
     options: opts({ scales: { y: { ticks: { callback: rupees } } }, plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${rupees(c.raw)}` } } } }),
   });
-  new Chart(document.getElementById('methodChart'), {
-    type: 'pie',
-    data: { labels: d.payment_methods.map((x) => x.method), datasets: [{ data: d.payment_methods.map((x) => x.amount), backgroundColor: PAL }] },
-    options: opts({ plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (c) => `${c.label}: ${rupees(c.raw)}` } } } }),
-  });
   new Chart(document.getElementById('interestChart'), {
     type: 'bar',
     data: { labels: d.category_interest.map((x) => x.category), datasets: [{ label: 'Tourists interested', data: d.category_interest.map((x) => x.tourists), backgroundColor: PAL }] },

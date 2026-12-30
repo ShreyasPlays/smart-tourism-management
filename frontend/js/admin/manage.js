@@ -37,8 +37,12 @@
     document.getElementById('extraFilter').appendChild(sel);
   }
 
-  const cell = (c, v) => {
+  const cell = (c, v, r) => {
     if (v === null || v === undefined || v === '') return '<span class="text-soft">-</span>';
+    if (entity === 'categories' && c === 'name') {
+      const iconName = (r && r.icon) || UI.icon(v, 'tag');
+      return `<span class="d-inline-flex align-items-center gap-2"><i class="bi bi-${UI.esc(iconName)} text-primary" aria-hidden="true"></i><span>${UI.esc(v)}</span></span>`;
+    }
     if (c === 'is_active' || c === 'is_featured' || c === 'is_pure_veg') return v ? '<i class="bi bi-check-circle-fill text-success"></i>' : '<i class="bi bi-x-circle text-soft"></i>';
     if (c === 'role') return UI.status(v);
     if (/price|cost|fee|amount/.test(c)) return UI.money(v);
@@ -55,7 +59,7 @@
       rows = data.items;
       document.getElementById('count').textContent = `${data.total} record${data.total === 1 ? '' : 's'}`;
       table.innerHTML = `<thead><tr>${E.columns.map((c) => `<th>${UI.esc(label(c))}</th>`).join('')}<th class="text-end">Actions</th></tr></thead>
-        <tbody>${rows.length ? rows.map((r) => `<tr>${E.columns.map((c) => `<td>${cell(c, r[c])}</td>`).join('')}
+        <tbody>${rows.length ? rows.map((r) => `<tr>${E.columns.map((c) => `<td>${cell(c, r[c], r)}</td>`).join('')}
           <td class="text-end"><button class="btn btn-sm btn-ghost" data-edit="${pkOf(r)}" aria-label="Edit"><i class="bi bi-pencil"></i></button>
           <button class="btn btn-sm btn-ghost text-danger" data-del="${pkOf(r)}" aria-label="Delete"><i class="bi bi-trash"></i></button></td></tr>`).join('')
           : `<tr><td colspan="${E.columns.length + 1}">${UI.empty('No records', q.value ? 'Nothing matches your search.' : 'Add the first one with the button above.', 'inbox')}</td></tr>`}</tbody>`;

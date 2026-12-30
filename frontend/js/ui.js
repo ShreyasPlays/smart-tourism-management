@@ -44,6 +44,51 @@ const UI = (() => {
     `<div class="empty-state"><i class="bi bi-${iconName}"></i><h3 class="h5">${esc(heading)}</h3><p class="mb-3">${esc(text)}</p>${action}</div>`;
   const errorBox = (msg) => `<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i>${esc(msg)}</div>`;
 
+  // ---------------------------------------------------------- avatars (offline SVG)
+  const AVATARS = [
+    { id: 'compass', label: 'Explorer', bg: '#0F6E78', fg: '#FFFFFF',
+      svg: '<circle cx="32" cy="24" r="10" fill="#FDE68A"/><path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="#FFFFFF" opacity=".95"/><path d="M21 20c3-7 19-7 22 0" fill="#1E2148"/><circle cx="28" cy="24" r="1.4" fill="#1E2148"/><circle cx="36" cy="24" r="1.4" fill="#1E2148"/><path d="M28 29q4 3 8 0" stroke="#1E2148" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+    { id: 'sunset', label: 'Beachgoer', bg: '#F2A007', fg: '#1E2148',
+      svg: '<circle cx="32" cy="24" r="10" fill="#FCD9A8"/><path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="#0F6E78"/><path d="M20 22q12-12 24 0" fill="#7C2D12"/><rect x="23" y="21" width="7" height="4.5" rx="2" fill="#1E2148"/><rect x="34" y="21" width="7" height="4.5" rx="2" fill="#1E2148"/><line x1="30" y1="23" x2="34" y2="23" stroke="#1E2148" stroke-width="1.5"/><path d="M28 29q4 3 8 0" stroke="#7C2D12" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+    { id: 'forest', label: 'Hiker', bg: '#166534', fg: '#FFFFFF',
+      svg: '<circle cx="32" cy="24" r="10" fill="#F5CBA7"/><path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="#EAB308"/><path d="M19 20h26l-4-6H23z" fill="#14532D"/><circle cx="28" cy="25" r="1.4" fill="#1E2148"/><circle cx="36" cy="25" r="1.4" fill="#1E2148"/><path d="M28 29.5q4 2.5 8 0" stroke="#1E2148" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+    { id: 'berry', label: 'Culture', bg: '#B4235A', fg: '#FFFFFF',
+      svg: '<circle cx="32" cy="24" r="10" fill="#F3C6A5"/><path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="#FCE7F3"/><path d="M20 28c0-11 24-11 24 0v6h-4v-7c-4-4-12-4-16 0v7h-4z" fill="#1E2148"/><circle cx="28" cy="25" r="1.4" fill="#1E2148"/><circle cx="36" cy="25" r="1.4" fill="#1E2148"/><path d="M28 29.5q4 3 8 0" stroke="#9D174D" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+    { id: 'indigo', label: 'City', bg: '#1E2148', fg: '#FFFFFF',
+      svg: '<circle cx="32" cy="24" r="10" fill="#EAC0A2"/><path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="#38BDF8"/><path d="M22 21c2-8 18-8 20 0" fill="#334155"/><circle cx="28" cy="24" r="1.4" fill="#1E2148"/><circle cx="36" cy="24" r="1.4" fill="#1E2148"/><path d="M29 29q3 2.5 6 0" stroke="#1E2148" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+    { id: 'teal', label: 'Minimal', bg: '#0EA5E9', fg: '#FFFFFF',
+      svg: '<circle cx="32" cy="24" r="10" fill="#FFFFFF" opacity=".95"/><path d="M14 54c2-11 10-16 18-16s16 5 18 16" fill="#FFFFFF" opacity=".95"/>' },
+  ];
+  const avatarKey = (u) => 'st_avatar_' + ((u && (u.user_id || u.email || u.name)) || 'guest');
+  function avatarIdFor(u) {
+    try {
+      const saved = localStorage.getItem(avatarKey(u));
+      if (saved && AVATARS.some((a) => a.id === saved)) return saved;
+    } catch (e) { /* ignore */ }
+    const seed = String((u && (u.email || u.full_name || u.name)) || 'traveler');
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+    return AVATARS[hash % AVATARS.length].id;
+  }
+  function setAvatar(u, id) {
+    try { localStorage.setItem(avatarKey(u), id); } catch (e) { /* ignore */ }
+  }
+  function avatar(u, size = 56, idOverride) {
+    const id = idOverride || avatarIdFor(u);
+    const a = AVATARS.find((x) => x.id === id) || AVATARS[0];
+    return `<span class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0 overflow-hidden shadow-sm" style="width:${size}px;height:${size}px;background:${a.bg}" title="${esc(a.label)} avatar">
+      <svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">${a.svg}</svg></span>`;
+  }
+  function pickAvatar(u, onChange) {
+    const current = avatarIdFor(u);
+    const m = modal('Choose your avatar', `<div class="d-flex flex-wrap gap-3 justify-content-center py-2">
+      ${AVATARS.map((a) => `<button type="button" class="btn btn-link text-decoration-none p-2 rounded-3 ${a.id === current ? 'border border-primary border-2 bg-light' : 'border border-transparent'}" data-av="${a.id}">
+        ${avatar(u, 60, a.id)}<div class="small text-body mt-1">${esc(a.label)}</div></button>`).join('')}</div>`);
+    m.el.querySelectorAll('[data-av]').forEach((btn) => {
+      btn.onclick = () => { setAvatar(u, btn.dataset.av); m.close(); if (onChange) onChange(btn.dataset.av); navbar(); };
+    });
+  }
+
   // ---------------------------------------------------------- toasts
   function toast(message, type = 'success') {
     let area = document.querySelector('.toast-area');
@@ -228,11 +273,11 @@ const UI = (() => {
         ${link('restaurants.html', 'Restaurants', 'restaurants')}
         ${link('events.html', 'Events', 'events')}
         ${link('recommendations.html', '<i class="bi bi-stars"></i> Plan for me', 'recommendations')}
-      </ul><ul class="navbar-nav">
-      ${u ? `<li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-          <i class="bi bi-person-circle"></i> ${esc(u.full_name.split(' ')[0])}</a>
+      <ul class="navbar-nav">
+      ${u ? `<li class="nav-item dropdown"><a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
+          ${avatar(u, 26)} ${esc(u.full_name.split(' ')[0])}</a>
           <ul class="dropdown-menu dropdown-menu-end">
-            ${u.role === 'ADMIN' ? `<li><a class="dropdown-item fw-semibold" href="${R()}admin/index.html"><i class="bi bi-speedometer2"></i> Admin dashboard</a></li><li><hr class="dropdown-divider"></li>` : ''}
+            ${(u.role === 'ADMIN' || Auth.isAdmin('admin')) ? `<li><a class="dropdown-item fw-semibold" href="${R()}admin/index.html" target="_blank" rel="noopener"><i class="bi bi-speedometer2"></i> Admin dashboard</a></li><li><hr class="dropdown-divider"></li>` : ''}
             <li><a class="dropdown-item" href="${R()}trip-planner.html"><i class="bi bi-map"></i> My trips</a></li>
             <li><a class="dropdown-item" href="${R()}bookings.html"><i class="bi bi-ticket-perforated"></i> My bookings</a></li>
             <li><a class="dropdown-item" href="${R()}payments.html"><i class="bi bi-credit-card"></i> Payments</a></li>
@@ -252,8 +297,7 @@ const UI = (() => {
     const el = document.getElementById('footer');
     if (!el) return;
     el.innerHTML = `<footer class="site-footer"><div class="container d-flex flex-wrap justify-content-between gap-3">
-      <div><strong class="text-white">Smart Tourism Management System</strong><br>
-      DBMS final-year project · Flask · MySQL 8 · Bootstrap 5 · Chart.js</div>
+      <div><strong class="text-white">Smart Tourism Management System</strong></div>
       <div class="d-flex gap-3 flex-wrap"><a href="${R()}destinations.html">Destinations</a><a href="${R()}recommendations.html">Plan a trip</a>
       <a href="${R()}trip-planner.html">My trips</a></div></div></footer>`;
   }
@@ -372,38 +416,66 @@ const UI = (() => {
   // ---------------------------------------------------------- hybrid ML chatbot widget
   function chatbotWidget() {
     if (document.getElementById('stChatbot')) return;
-    const CHAT_KEY = 'st_chat_history';
-    const STARTERS = [
-      'What tech stack does this project use?',
-      'Recommend a 4-day trip under 50000',
-      'How does the database prevent double booking?',
-      'How does travel agency matching work?',
-    ];
+    const isAdmin = Auth.isAdminPage();
+    const context = isAdmin ? 'admin' : 'user';
+    const CHAT_KEY = isAdmin ? 'st_chat_history_admin' : 'st_chat_history_user';
+    const CFG = isAdmin ? {
+      fabIcon: 'bi-shield-check',
+      fabLabel: 'Admin Assistant',
+      fabTitle: 'Ask Admin Console Assistant',
+      title: 'Admin Console Assistant',
+      titleIcon: 'bi-shield-lock-fill text-warning',
+      status: 'Dashboard & Operations Assistant',
+      greeting: 'Hi Admin! Ask me about <strong>dashboard metrics, bookings, payments, review moderation, categories, audit logs</strong>, or SQL views.',
+      placeholder: 'Ask about bookings, revenue, reviews, audit log...',
+      starters: [
+        'Give me a dashboard summary',
+        'Any pending bookings or reviews?',
+        'How do triggers and audit logs work?',
+        'Explain the SQL views in this database',
+      ],
+    } : {
+      fabIcon: 'bi-chat-dots-fill',
+      fabLabel: 'Ask AI Guide',
+      fabTitle: 'Ask Smart Tourism Guide',
+      title: 'Smart Tourism Guide',
+      titleIcon: 'bi-stars text-warning',
+      status: 'Hybrid ML + RAG Assistant',
+      greeting: 'Hi! Ask me about <strong>destinations, trip recommendations, budgets, travel agencies</strong>, or how this project works.',
+      placeholder: 'Ask about destinations, trips, budget, agencies...',
+      starters: [
+        'Recommend a 4-day trip under 50000',
+        'Top beach destinations in India',
+        'How does travel agency matching work?',
+        'What tech stack does this project use?',
+      ],
+    };
 
     const wrap = document.createElement('div');
     wrap.id = 'stChatbot';
     wrap.className = 'st-chat-wrap';
     wrap.innerHTML = `
-      <button type="button" class="st-chat-fab" id="stChatToggle" aria-label="Open project guide chatbot" title="Ask Smart Tourism Guide">
-        <i class="bi bi-chat-dots-fill"></i>
-        <span class="d-none d-sm-inline">Ask AI Guide</span>
+      <button type="button" class="st-chat-fab" id="stChatToggle" aria-label="${esc(CFG.fabTitle)}" title="${esc(CFG.fabTitle)}">
+        <i class="bi ${CFG.fabIcon}"></i>
+        <span class="d-none d-sm-inline">${esc(CFG.fabLabel)}</span>
       </button>
-      <section class="st-chat-panel shadow-lg" id="stChatPanel" aria-label="Smart Tourism Assistant" hidden>
+      <section class="st-chat-panel shadow-lg" id="stChatPanel" aria-label="${esc(CFG.title)}" hidden>
         <header class="st-chat-head">
           <div>
             <div class="fw-bold d-flex align-items-center gap-2">
-              <i class="bi bi-stars text-warning"></i> Smart Tourism Guide
+              <i class="bi ${CFG.titleIcon}"></i> ${esc(CFG.title)}
             </div>
-            <div class="st-chat-sub" id="stChatStatus">Hybrid ML + RAG Assistant</div>
+            <div class="st-chat-sub" id="stChatStatus">${esc(CFG.status)}</div>
           </div>
           <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn btn-sm text-white-50 d-none d-sm-inline-flex" id="stChatExpand" title="Expand" aria-label="Expand chatbot"><i class="bi bi-arrows-angle-expand"></i></button>
             <button type="button" class="btn btn-sm text-white-50" id="stChatClear" title="Clear conversation" aria-label="Clear conversation"><i class="bi bi-trash"></i></button>
             <button type="button" class="btn btn-sm text-white" id="stChatClose" title="Close" aria-label="Close chatbot"><i class="bi bi-x-lg"></i></button>
           </div>
         </header>
         <div class="st-chat-body" id="stChatBody"></div>
         <form class="st-chat-foot" id="stChatForm">
-          <input class="form-control form-control-sm" id="stChatInput" placeholder="Ask about the project, trips, DB, setup..." maxlength="1000" autocomplete="off" required>
+          <input class="form-control form-control-sm" id="stChatInput" placeholder="${esc(CFG.placeholder)}" maxlength="1000" autocomplete="off" required>
           <button class="btn btn-primary btn-sm px-3" type="submit" aria-label="Send message"><i class="bi bi-send-fill"></i></button>
         </form>
       </section>`;
@@ -411,6 +483,7 @@ const UI = (() => {
 
     const toggle = wrap.querySelector('#stChatToggle');
     const panel = wrap.querySelector('#stChatPanel');
+    const expandBtn = wrap.querySelector('#stChatExpand');
     const closeBtn = wrap.querySelector('#stChatClose');
     const clearBtn = wrap.querySelector('#stChatClear');
     const body = wrap.querySelector('#stChatBody');
@@ -420,28 +493,76 @@ const UI = (() => {
 
     const loadHistory = () => { try { return JSON.parse(sessionStorage.getItem(CHAT_KEY) || '[]'); } catch (e) { return []; } };
     const saveHistory = (items) => { try { sessionStorage.setItem(CHAT_KEY, JSON.stringify(items.slice(-20))); } catch (e) {} };
-    const formatText = (t) => esc(t).replace(/\n/g, '<br>');
+
+    // XSS-safe Markdown formatter so bot replies look crisp like Claude / Gemini
+    function renderInline(raw) {
+      let s = esc(raw);
+      s = s.replace(/`([^`]+)`/g, '<code class="st-chat-code">$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      // Safety net: remove any stray raw markdown ticks or double asterisks
+      s = s.replace(/`/g, '').replace(/\*\*/g, '');
+      // Turn "  |  " separators into subtle spaced dots
+      s = s.replace(/\s+\|\s+/g, ' <span class="text-soft">·</span> ');
+      return s;
+    }
+    function renderMarkdown(text) {
+      const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let listType = null;
+      const closeList = () => { if (listType) { out.push(`</${listType}>`); listType = null; } };
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) { closeList(); continue; }
+        const hMatch = line.match(/^#{1,3}\s+(.*)$/);
+        if (hMatch) {
+          closeList();
+          out.push(`<div class="st-chat-heading">${renderInline(hMatch[1])}</div>`);
+          continue;
+        }
+        // Standalone **Section Title** line renders as a clean heading
+        const bHeading = line.match(/^\*\*([^*]+)\*\*$/);
+        if (bHeading) {
+          closeList();
+          out.push(`<div class="st-chat-heading">${esc(bHeading[1])}</div>`);
+          continue;
+        }
+        const ulMatch = line.match(/^(?:[-•*]|\u2022)\s+(.*)$/);
+        if (ulMatch) {
+          if (listType !== 'ul') { closeList(); out.push('<ul class="st-chat-list">'); listType = 'ul'; }
+          out.push(`<li>${renderInline(ulMatch[1])}</li>`);
+          continue;
+        }
+        const olMatch = line.match(/^\d+[.)]\s+(.*)$/);
+        if (olMatch) {
+          if (listType !== 'ol') { closeList(); out.push('<ol class="st-chat-list">'); listType = 'ol'; }
+          out.push(`<li>${renderInline(olMatch[1])}</li>`);
+          continue;
+        }
+        closeList();
+        out.push(`<p class="st-chat-p">${renderInline(line)}</p>`);
+      }
+      closeList();
+      return out.join('');
+    }
 
     function renderMessages() {
       const hist = loadHistory();
       if (!hist.length) {
-        body.innerHTML = `<div class="st-chat-msg bot">
-          <div>Hi! Ask me anything about this <strong>Smart Tourism Management System</strong> (architecture, MySQL triggers/procedures, setup, scoring) or live destinations and trip recommendations.</div>
-          <div class="st-chat-chips mt-2">${STARTERS.map((q) => `<button type="button" class="st-chat-chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        body.innerHTML = `<div class="st-chat-msg bot st-chat-welcome">
+          <div class="st-chat-bot-label"><i class="bi ${CFG.titleIcon}"></i> ${esc(CFG.title)}</div>
+          <p class="st-chat-p">${CFG.greeting}</p>
+          <div class="st-chat-chips mt-2">${CFG.starters.map((q) => `<button type="button" class="st-chat-chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
         </div>`;
         body.querySelectorAll('.st-chat-chip').forEach((b) => { b.onclick = () => sendMessage(b.dataset.q); });
         return;
       }
       body.innerHTML = hist.map((m) => {
-        if (m.role === 'user') return `<div class="st-chat-msg user">${formatText(m.content)}</div>`;
+        if (m.role === 'user') return `<div class="st-chat-msg user">${esc(m.content).replace(/\n/g, '<br>')}</div>`;
         const linksHtml = (m.links && m.links.length)
-          ? `<div class="st-chat-links mt-2">${m.links.map((l) => `<a class="btn btn-sm btn-outline-primary" href="${R()}${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div>`
+          ? `<div class="st-chat-links mt-2">${m.links.map((l) => `<a class="btn btn-sm btn-outline-primary" href="${R()}${esc(l.href)}">${esc(l.label)} <i class="bi bi-arrow-right-short"></i></a>`).join('')}</div>`
           : '';
-        const srcHtml = (m.sources && m.sources.length)
-          ? `<div class="st-chat-meta mt-1">Docs: ${m.sources.map((s) => esc(s.source)).filter((v, i, a) => a.indexOf(v) === i).join(', ')}</div>`
-          : '';
-        const metaHtml = m.meta ? `<div class="st-chat-meta mt-1">${esc(m.meta)}</div>` : '';
-        return `<div class="st-chat-msg bot"><div>${formatText(m.content)}</div>${linksHtml}${srcHtml}${metaHtml}</div>`;
+        return `<div class="st-chat-msg bot"><div class="st-chat-content">${renderMarkdown(m.content)}</div>${linksHtml}</div>`;
       }).join('');
       body.scrollTop = body.scrollHeight;
     }
@@ -457,18 +578,17 @@ const UI = (() => {
       input.value = '';
 
       const typing = document.createElement('div');
-      typing.className = 'st-chat-msg bot text-soft';
-      typing.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Thinking...';
+      typing.className = 'st-chat-msg bot st-chat-typing';
+      typing.innerHTML = '<span></span><span></span><span></span>';
       body.appendChild(typing);
       body.scrollTop = body.scrollHeight;
 
       try {
-        const res = await API.post('/chat', { message: q, history: apiHist });
-        const meta = `Intent: ${res.intent} (${Math.round((res.confidence || 0) * 100)}%) · ${res.mode}`;
-        hist.push({ role: 'assistant', content: res.reply, links: res.links || [], sources: res.sources || [], meta });
+        const res = await API.post('/chat', { message: q, history: apiHist, context });
+        hist.push({ role: 'assistant', content: res.reply, links: res.links || [] });
         saveHistory(hist);
       } catch (e) {
-        hist.push({ role: 'assistant', content: e.message || 'Unable to reach chatbot API.' });
+        hist.push({ role: 'assistant', content: e.message || 'Unable to reach the assistant right now. Please try again.' });
         saveHistory(hist);
       }
       renderMessages();
@@ -478,19 +598,38 @@ const UI = (() => {
     async function openPanel() {
       panel.hidden = false;
       toggle.hidden = true;
+      wrap.classList.add('is-open');
       renderMessages();
       input.focus();
       if (!statusLoaded) {
         statusLoaded = true;
         try {
-          const st = await API.get('/chat/status');
-          statusEl.textContent = `${st.ml_model} · ${st.mode}`;
+          const st = await API.get('/chat/status', { context });
+          statusEl.textContent = st.llm_provider ? `${st.label} · Powered by ${st.llm_provider}` : `${st.label} · Live DB`;
         } catch (e) { /* keep default label */ }
       }
     }
 
+    function closePanel() {
+      panel.hidden = true;
+      toggle.hidden = false;
+      wrap.classList.remove('is-open', 'is-expanded');
+      if (expandBtn) expandBtn.innerHTML = '<i class="bi bi-arrows-angle-expand"></i>';
+    }
+
+    if (expandBtn) {
+      expandBtn.onclick = () => {
+        const expanded = wrap.classList.toggle('is-expanded');
+        expandBtn.title = expanded ? 'Restore size' : 'Expand';
+        expandBtn.setAttribute('aria-label', expandBtn.title);
+        expandBtn.innerHTML = expanded
+          ? '<i class="bi bi-arrows-angle-contract"></i>'
+          : '<i class="bi bi-arrows-angle-expand"></i>';
+      };
+    }
+
     toggle.onclick = openPanel;
-    closeBtn.onclick = () => { panel.hidden = true; toggle.hidden = false; };
+    closeBtn.onclick = closePanel;
     clearBtn.onclick = () => { sessionStorage.removeItem(CHAT_KEY); renderMessages(); };
     form.addEventListener('submit', (e) => { e.preventDefault(); sendMessage(input.value); });
   }
@@ -500,7 +639,7 @@ const UI = (() => {
   return { esc, money, date, dateTime, time, isoDate, title, params, debounce, stars, rating, status, icon, cover, loader,
     empty, errorBox, toast, fail, confirmDialog, modal, formData, showErrors, clearErrors, busy, pager, destinationCard,
     attractionCard, hotelCard, restaurantCard, eventCard, scoreRing, factors, reasons, reviews, addToTrip, categories,
-    fillSelect, syncForm, formToQuery, setUrl, navbar };
+    fillSelect, syncForm, formToQuery, setUrl, navbar, avatar, avatarIdFor, setAvatar, pickAvatar };
 })();
 
 /* ---------------------------------------------------------------------

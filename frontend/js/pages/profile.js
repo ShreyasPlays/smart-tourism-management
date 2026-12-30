@@ -7,12 +7,17 @@
 
   function summary(u) {
     document.getElementById('summary').innerHTML = `
-      <div class="d-flex align-items-center gap-3 mb-3"><span class="rank-badge gold" style="width:56px;height:56px;font-size:1.4rem">
-        ${UI.esc(u.full_name[0])}</span><div><h2 class="h5 mb-0">${UI.esc(u.full_name)}</h2><span class="text-soft">${UI.esc(u.email)}</span></div></div>
-      <dl class="kv"><dt>Age</dt><dd>${u.age}</dd><dt>Age group</dt><dd>${UI.esc(u.age_group)}</dd>
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <button type="button" class="btn btn-link p-0 border-0" id="profileAvatarBtn" title="Change avatar" aria-label="Change avatar">${UI.avatar(u, 60)}</button>
+        <div class="min-w-0"><h2 class="h5 mb-0 text-truncate">${UI.esc(u.full_name)}</h2><span class="text-soft small text-truncate d-block">${UI.esc(u.email)}</span>
+          <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="changeAvatarLink">Change avatar</button></div></div>
+      <dl class="kv"><dt>Age</dt><dd>${u.age} years</dd>${u.city ? `<dt>City</dt><dd>${UI.esc(u.city)}</dd>` : ''}
         <dt>Role</dt><dd>${UI.status(u.role)}</dd><dt>Member since</dt><dd>${UI.date(u.created_at)}</dd>
         <dt>Interests</dt><dd>${u.interests.map((i) => UI.esc(i.name)).join(', ') || '-'}</dd></dl>
       <a class="btn btn-primary w-100 mt-3" href="recommendations.html"><i class="bi bi-stars"></i> Get recommendations</a>`;
+    const openPicker = () => UI.pickAvatar(u, () => summary(u));
+    document.getElementById('profileAvatarBtn').onclick = openPicker;
+    document.getElementById('changeAvatarLink').onclick = openPicker;
   }
   function fill(u) {
     ['full_name', 'date_of_birth', 'phone', 'gender', 'city'].forEach((k) => { form[k].value = u[k] || ''; });

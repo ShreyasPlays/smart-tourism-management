@@ -31,11 +31,11 @@ def _save_interests(conn, user_id, ids):
 @bp.post("/register")
 def register():
     v = Validator(request.get_json(silent=True))
-    name = v.string("full_name", min_len=2, max_len=100)
+    name = v.string("full_name", min_len=2, max_len=20)
     email = v.email("email")
     password = v.password("password")
     dob = v.date("date_of_birth", past=True)
-    phone = v.string("phone", required=False, max_len=15)
+    phone = v.string("phone", required=False, max_len=12)
     gender = v.choice("gender", ["Male", "Female", "Other"], required=False)
     city = v.string("city", required=False, max_len=60)
     interests = v.int_list("interests")
