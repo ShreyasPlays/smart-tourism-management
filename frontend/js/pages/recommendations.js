@@ -57,13 +57,16 @@
     <div class="row g-4">
       <div class="col-lg-4">
         <div class="panel panel-pad mb-3"><div class="d-flex align-items-center gap-3">
-          <span class="rank-badge gold" style="width:52px;height:52px;font-size:1.3rem"><i class="bi bi-person"></i></span>
-          <div><div class="small text-soft">Tourist age group</div><div class="h4 mb-0">${UI.esc(r.tourist.age_group)}</div>
-            <div class="small text-soft">${UI.esc(r.tourist.name)}, ${r.tourist.age} years</div></div></div>
+          <button type="button" class="btn btn-link p-0 border-0 position-relative" id="recAvatarBtn" title="Change avatar" aria-label="Change avatar">
+            ${UI.avatar(me, 56)}
+          </button>
+          <div class="min-w-0"><div class="h5 mb-0 text-truncate">${UI.esc(r.tourist.name)}</div>
+            <div class="small text-soft">${r.tourist.age} years${me.city ? ' · ' + UI.esc(me.city) : ''}</div>
+            ${me.email ? `<div class="small text-soft text-truncate">${UI.esc(me.email)}</div>` : ''}</div></div>
           <div class="small mt-2">Interests: ${r.tourist.interests.map((i) => `<span class="badge text-bg-light">${UI.esc(i)}</span>`).join(' ') || 'none selected'}</div>
           <div class="small text-soft mt-2">${UI.date(r.request.start_date)} - ${UI.date(r.request.end_date)} · ${r.request.days} days · ${r.request.travelers} people · ${UI.money(r.request.budget)}</div></div>
         <h2 class="h5">Top destinations for you</h2>
-        <p class="small text-soft">Weights: ${Object.entries(r.weights).map(([k, v]) => `${k} ${v * 100}%`).join(' · ')}. Click one to plan it.</p>
+        <p class="small text-soft">Click a destination to plan it.</p>
         ${r.destinations.map((x) => destRow(x, d.destination_id)).join('')}
       </div>
       <div class="col-lg-8">
@@ -128,6 +131,8 @@
       el.addEventListener('click', (e) => { if (!e.target.closest('details')) go(); });
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     });
+    const avBtn = document.getElementById('recAvatarBtn');
+    if (avBtn) avBtn.onclick = () => UI.pickAvatar(me, () => { avBtn.innerHTML = UI.avatar(me, 56); });
     document.getElementById('saveTrip').onclick = (e) => UI.busy(e.currentTarget, saveTrip);
   }
 

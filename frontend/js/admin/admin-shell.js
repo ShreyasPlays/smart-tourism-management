@@ -22,7 +22,7 @@ const AdminShell = (() => {
         <a class="brand" href="index.html"><span class="brand-mark" style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--marigold);color:var(--ink)"><i class="bi bi-compass"></i></span>Admin console</a>
         ${NAV.map(([g, links]) => `<div class="group">${g}</div>` + links.map(([href, i, l]) =>
           `<a class="link ${here === href || (href === 'index.html' && here === '') ? 'active' : ''}" href="${href}"><i class="bi bi-${i}"></i>${l}</a>`).join('')).join('')}
-        <div class="group">Site</div><a class="link" href="../index.html"><i class="bi bi-box-arrow-up-right"></i>Tourist portal</a>
+        <div class="group">Site</div><a class="link" href="../index.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>Tourist portal</a>
         <a class="link" href="#" id="adminLogout"><i class="bi bi-box-arrow-right"></i>Log out</a>
       </aside>
       <div class="admin-main"><div class="admin-top"><h1 id="adminTitle">${UI.esc(pageTitle)}</h1>
