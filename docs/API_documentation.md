@@ -1,6 +1,8 @@
 # REST API Documentation
 
-Base URL: `http://localhost:5000/api` · all bodies are JSON · 60 endpoints.
+Base URL: `http://localhost:5000/api` · all bodies are JSON · **67 endpoints**.
+
+Every API response includes `Cache-Control: no-store, max-age=0` so tabs always receive fresh database state.
 
 **Authentication.** `POST /auth/login` returns a JWT. Send it on protected calls as
 `Authorization: Bearer <token>`. 🔒 = tourist login required, 🛡️ = admin role required.
@@ -51,6 +53,8 @@ Password rule: 8+ characters with letters and digits. Stored as a salted PBKDF2-
 | GET | `/states` | – | |
 | GET | `/destinations` | `q, state, city, category, max_budget, min_rating` | `popularity, rating, price, price_desc, name` |
 | GET | `/destinations/{id}` | – | includes attractions, hotels, restaurants, events, agencies |
+| GET | `/destinations/{id}/online/{agencies\|reviews}` | – | optional live Google Maps/Places lookup (uses `GOOGLE_PLACES_API_KEY` when set) |
+| GET | `/agencies/{id}` | – | live agency details (rating, experience, trips planned, specialties, coverage, availability) + curated sample `trust_profile` & Google Maps link |
 | GET | `/attractions` | `q, destination_id, category, max_fee, min_rating, free=1` | `popularity, rating, price, name` |
 | GET | `/attractions/{id}` | – | |
 | GET | `/hotels` | `q, destination_id, city, stars, min_rating, max_price, available=1` | `rating, price, price_desc, stars, name` |
@@ -89,12 +93,14 @@ POST /api/itineraries
 ```
 The procedure rejects items from another destination, events not held on that day, and the same attraction twice.
 
-## 4. Smart recommendations 🔒
+## 4. Smart recommendations
 
-`POST /recommendations`
+`GET /recommendations/model` (public) – returns metadata for the 4 live `scikit-learn` Linear Regression models (`algorithm`, `dataset_type: "synthetic"`, `disclaimer`, `total_samples`, `model_file`, `snapshot_db`, and per-task `r2`, `cv_r2_mean`, `mae`, `rmse`, `raw_coefficients`, `learned_weights`).
+
+`POST /recommendations` 🔒
 
 ```json
-{ "budget": 60000, "start_date": "2026-12-20", "days": 4, "travelers": 2,
+{ "budget": 60000, "start_date": "2027-02-01", "days": 4, "travelers": 2,
   "interests": [2, 7], "state": null, "destination_id": null }
 ```
 
@@ -102,24 +108,31 @@ Response (abridged):
 
 ```json
 {
-  "tourist": { "age": 28, "age_group": "Adult", "interests": ["Culture", "Heritage"] },
-  "weights": { "interest": 0.3, "rating": 0.25, "budget": 0.2, "popularity": 0.15, "age": 0.1 },
+  "tourist": { "name": "Aarav Sharma", "age": 28, "age_group": "Adult", "interests": ["Culture", "Heritage"] },
+  "weights": { "interest": 0.2942, "rating": 0.2417, "budget": 0.2076, "popularity": 0.148, "age": 0.1085 },
+  "model_info": { "algorithm": "LinearRegression(positive=True) — scikit-learn", "dataset_type": "synthetic", "total_samples": 9600 },
   "destinations": [ { "rank": 1, "name": "Jaipur - The Pink City", "score_pct": 92.8,
-      "breakdown": { "interest": { "score": 1.0, "weight": 0.3, "reason": "Matches 2 of your 2 interests (Culture, Heritage)" }, "...": {} },
+      "breakdown": { "interest": { "score": 1.0, "weight": 0.2942, "reason": "Matches 2 of your 2 interests (Culture, Heritage)" }, "...": {} },
       "estimated_cost": { "stay": 13800, "food_and_local": 17600, "sightseeing": 4600, "total": 29100 } } ],
   "recommended_destination": { "...": "same shape as above" },
   "recommended_attractions": [ { "name": "Hawa Mahal", "score_pct": 95.5, "reasons": ["..."] } ],
-  "suggested_itinerary": [ { "day": 1, "date": "2026-12-20", "items": [ { "start_time": "09:00", "name": "Hawa Mahal" } ] } ],
-  "recommended_hotel": { "name": "Jaipur Grand Palace", "stay_cost": 13800 },
+  "suggested_itinerary": [ { "day": 1, "date": "2027-02-01", "items": [ { "start_time": "09:00", "name": "Hawa Mahal" } ] } ],
+  "recommended_hotel": { "name": "Jaipur Grand Palace", "stay_cost": 13800, "score_pct": 93.1 },
   "agency": { "best": { "name": "Royal Rajasthan Tours", "score_pct": 97.5, "breakdown": {} },
-              "ranking": [], "ineligible": [ { "name": "Closed Travels Ltd", "reasons": ["agency is currently inactive"] } ],
-              "summary": "Royal Rajasthan Tours is the best available agency ... Incredible India Holidays has a higher rating (4.8) but scores lower overall ..." },
+              "ranking": [], "ineligible": [], "summary": "..." },
   "estimated_budget": { "core_total": 42000, "agency_cost": 16000, "total": 58000, "budget": 60000, "within_budget": true }
 }
 ```
 
-`POST /recommendations/agencies` – agency matching only: `{destination_id, start_date, end_date, travelers, budget, interests}`.
-The algorithms are explained in [algorithms.md](algorithms.md).
+`POST /recommendations/agencies` 🔒 – agency matching only: `{destination_id, start_date, end_date, travelers, budget, interests}`.
+The algorithms and LR calibration metrics are explained in [algorithms.md](algorithms.md).
+
+## 4.1 Hybrid AI Chatbot
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/chat/status?context=user\|admin` | Active ML classifier, RAG chunk count, optional LLM provider, and context label (`Tourist Guide` / `Admin Assistant`) |
+| POST | `/chat` | `{message, history?, context?: "user"\|"admin"}` – returns formatted Markdown `reply`, `intent`, `confidence`, `mode`, `context`, `sources`, and quick-navigation `links`. Live admin KPI/payment/booking/review/audit SQL facts are returned only when authenticated as `ADMIN`. |
 
 ## 5. Bookings & payments 🔒
 

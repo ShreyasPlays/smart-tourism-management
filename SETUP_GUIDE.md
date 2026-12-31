@@ -125,12 +125,16 @@ Open **`http://localhost:5000`** in your browser.
 
 ---
 
-## 8. (Optional) Run Tests & Benchmarks
+## 8. (Optional) Tests, ML Models & SQLite Snapshot
 
 From inside `backend/`:
 
 ```bash
-python -m pytest -v
+python -m pytest -v                        # 24 API, DB & chatbot integration tests
+python -m data.generate_synthetic_data     # regenerate 4 synthetic CSVs (2,400 rows each)
+python -m model.train_recommender          # retrain LR weights -> backend/model/recommender_model.joblib
+python -m model.train_chatbot              # retrain chatbot intent classifier & RAG index
+python -m data.export_mysql_to_sqlite      # export live MySQL -> backend/data/smart_tourism.db
 python ../database/scripts/concurrency_test.py
 python ../database/scripts/index_benchmark.py
 ```
@@ -140,6 +144,7 @@ python ../database/scripts/index_benchmark.py
 ## Quick Troubleshooting
 
 - **`Could not connect to MySQL`:** Ensure Docker Desktop + `smart-tourism-mysql` (or your local MySQL service) is running and `DB_PASSWORD` in `backend/.env` matches.
+- **Port `3306` already in use by another MySQL service:** Run the Docker container on port `3307` (`docker run -d --name smart-tourism-mysql -e MYSQL_ROOT_PASSWORD=rootpass -p 3307:3306 mysql:8.0`) and set `DB_PORT=3307` in `backend/.env`.
 - **Restarting later on the same device:**
   ```powershell
   docker start smart-tourism-mysql   # only if using Docker

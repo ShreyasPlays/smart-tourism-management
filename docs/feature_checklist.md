@@ -1,7 +1,7 @@
-# Feature Checklist – 52 / 52 complete
+# Feature Checklist – 52 / 52 core + 8 enhancements complete
 
-Every item from section 3 of the work-distribution document, with where it is implemented.
-✅ = implemented and covered by the automated tests (`backend/tests`) or the browser walkthrough.
+Every item from section 3 of the work-distribution document, plus enhancements added in the latest update.
+✅ = implemented and covered by automated tests (`backend/tests`) or the live browser walkthrough.
 
 ## 1. Tourist management
 | # | Feature | Lead | Where |
@@ -32,11 +32,11 @@ Every item from section 3 of the work-distribution document, with where it is im
 ## 4. Smart recommendations
 | # | Feature | Lead | Where |
 |---|---|---|---|
-| 15 | ✅ Destination recommendation scoring | M2 | `recommend_destinations()` – 5 weighted factors |
-| 16 | ✅ Attraction recommendation | M2 | `recommend_attractions()` |
-| 17 | ✅ Age-group classification | M2 | used as a scoring factor and shown on the results page |
-| 18 | ✅ Best available travel agency matching | M2 M3 | `services/agency_matcher.py` · `agency_service`, `agency_availability`, `agency_specialty` |
-| 19 | ✅ Recommendation explanation and ranking | M1 M2 | `recommendations.html` – score rings, factor bars, reasons, excluded agencies |
+| 15 | ✅ Destination recommendation scoring | M2 | `recommend_destinations()` – 5 LR-calibrated factors |
+| 16 | ✅ Attraction recommendation | M2 | `recommend_attractions()` – 4 LR-calibrated factors |
+| 17 | ✅ Age-group classification | M2 | used as a scoring factor (`AGE_AFFINITY`); clean profile card shows avatar, name, age, city, email |
+| 18 | ✅ Best available travel agency matching | M2 M3 | `services/agency_matcher.py` + `services/agency_profiles.py` · clickable trust-profile popup |
+| 19 | ✅ Recommendation explanation and ranking | M1 M2 | `recommendations.html` – score rings, factor bars, reasons, excluded agencies (clutter-free UI) |
 
 ## 5. Bookings and payments
 | # | Feature | Lead | Where |
@@ -69,7 +69,7 @@ Every item from section 3 of the work-distribution document, with where it is im
 | 37 | ✅ Manage travel agencies | M1 M2 | `entity=agencies`, `agency_services`, `agency_availability` |
 | 38 | ✅ Manage bookings and payments | M1 M2 | `admin/bookings.html` (cancel/complete), `admin/payments.html` |
 | 39 | ✅ Monitor reviews | M1 M2 | `admin/reviews.html` (hide/show/delete) |
-| 40 | ✅ Admin dashboard | M1 M2 | `admin/index.html` – 6 KPIs, 6 charts, 5 tables |
+| 40 | ✅ Admin dashboard | M1 M2 | `admin/index.html` – 6 KPIs, 5 charts (Payment methods pie chart removed), 5 compact tables, no axis clipping |
 
 ## 8. Advanced DBMS
 | # | Feature | Lead | Where |
@@ -86,3 +86,15 @@ Every item from section 3 of the work-distribution document, with where it is im
 | 50 | ✅ Concurrency control | M3 | `concurrency_demo.sql`, `scripts/concurrency_test.py` |
 | 51 | ✅ Indexing and query optimization | M3 | `indexes.sql`, `indexing_performance.sql`, `docs/indexing_report.md` |
 | 52 | ✅ Authorization and backup | M3 | `security.sql`, `database/backup/` |
+
+## 9. Latest Enhancements (AI/ML, Trust, UX & Modularity)
+| # | Feature | Lead | Where |
+|---|---|---|---|
+| 53 | ✅ Linear Regression weight calibration | M2 | `backend/data/generate_synthetic_data.py`, `backend/model/train_recommender.py`, `model_loader.py`, `GET /api/recommendations/model` |
+| 54 | ✅ Context-aware Hybrid AI Chatbot (User & Admin) | M1 M2 | `routes/chatbot.py`, `services/chatbot.py`, `backend/model/train_chatbot.py`, `ui.js` (Markdown, expand toggle, mobile sheet) |
+| 55 | ✅ Travel agency trust-profile modal | M1 M2 | `GET /api/agencies/{id}`, `services/agency_profiles.py`, `UI.openAgencyModal()` across Recommendations, Destinations & Trips |
+| 56 | ✅ Simultaneous Admin & Tourist tabs + cross-tab sync | M1 M2 | `api.js` (`st_admin_token` / `st_user_token`, `st_data_sync`), `app.py` (`Cache-Control: no-store`), `ui.js` refresh toast |
+| 57 | ✅ Category icons beside name (icon column hidden) | M1 M2 | `backend/models/entities.py`, `frontend/js/admin/manage.js` |
+| 58 | ✅ Offline SVG profile avatars & clean profile cards | M1 | `ui.js` (`UI.pickAvatar`), `recommendations.js`, `profile.js` |
+| 59 | ✅ System-wide Indian INR & natural plural formatters + modal focus fix | M1 M2 | `backend/utils/formatters.py`, `ui.js` (`UI.plural`, global `hide.bs.modal` blur) |
+| 60 | ✅ Portable SQLite relational snapshot | M2 M3 | `backend/data/export_mysql_to_sqlite.py` → `backend/data/smart_tourism.db` (22 base tables + 7 `view_*`) |

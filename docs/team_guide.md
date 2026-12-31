@@ -4,8 +4,8 @@
 
 | Member | Role | Owns | Key files to know for the viva |
 |---|---|---|---|
-| **Member 1** | Frontend Lead | Tourist portal, admin dashboard, reusable UI components, API integration, responsiveness | `frontend/js/api.js` (API client + JWT), `frontend/js/ui.js` (components, `ListPage`, review widget, add-to-trip dialog), `pages/recommendations.js`, `pages/trip.js`, `admin/dashboard.js` (Chart.js), `admin/manage.js` (generic CRUD) |
-| **Member 2** | Backend Lead | Flask app, REST APIs, auth & roles, validation, recommendation + agency matching, booking/payment workflows, analytics, tests, Postman | `backend/app.py`, `routes/*.py`, `services/recommendation.py`, `services/agency_matcher.py`, `utils/auth.py`, `utils/errors.py`, `tests/test_api.py`, `postman/` |
+| **Member 1** | Frontend Lead | Tourist portal, admin dashboard, reusable UI components, API integration, responsiveness | `frontend/js/api.js` (dual-role session slots + cross-tab sync), `frontend/js/ui.js` (components, avatars, agency trust modal, Markdown chatbot, global modal focus fix), `pages/recommendations.js`, `pages/trip.js`, `admin/dashboard.js` (Chart.js), `admin/manage.js` (generic CRUD + inline category icons) |
+| **Member 2** | Backend Lead | Flask app, 67 REST APIs, auth & roles, validation, LR-calibrated recommendations + agency trust profiles, hybrid AI chatbot, booking/payment workflows, analytics, tests, Postman | `backend/app.py`, `routes/*.py`, `services/*.py`, `model/*.py`, `data/*.py`, `utils/auth.py`, `utils/formatters.py`, `tests/` (24 pytest tests), `postman/` |
 | **Member 3** | Database Lead | ER model, schema, 3NF, sample data, SQL queries, views, procedures, triggers, ACID, concurrency, indexing, security, backup | everything in `database/`, `docs/database_design.md`, `docs/indexing_report.md`, `docs/ER_diagram.png` |
 
 The shared contracts that keep the three layers consistent:
@@ -39,17 +39,15 @@ procedure/view, `entities.py` and the API docs in the **same** pull request; run
 
 1. **Home → Destinations** - search "Rajasthan", filter by budget/rating, sort, paginate. *(M1)*
 2. **Log in as tourist → Plan for me** - budget ₹60,000, 4 days, 2 people, interests Heritage + Culture.
-   Show the age group, the score breakdown, why *Royal Rajasthan Tours* beats the higher-rated
-   *Incredible India Holidays*, and the excluded inactive agency. **Save as my trip.** *(M2)*
+   Show the clean avatar profile card, score breakdown, LR-calibrated picks (optionally inspect `GET /api/recommendations/model`),
+   click the best agency to open its **trust-profile popup**, and ask the **Ask AI Guide** chatbot for a trip recommendation. **Save as my trip.** *(M1/M2)*
 3. **Trip page** - add a custom stop, remove one, watch the cost estimate update; open "Why this score?". *(M1/M2)*
 4. **Book a hotel** from the trip → payment page: tick *Simulate a failed payment*, pay (FAILED), pay again by card
    (SUCCESSFUL) - both attempts are listed. Cancel it from *My bookings* → refunded. *(M2/M3)*
 5. **Concurrency:** in a terminal run `python ../database/scripts/concurrency_test.py` → 1 booking, 7 refused.
    Optionally repeat with two MySQL Workbench tabs using `database/concurrency_demo.sql`. *(M3)*
-6. **Log in as admin** - analytics dashboard (every chart is SQL), *SQL views* page, *Audit log* (rows written by
-   triggers for the booking/payment/cancellation you just did), hide a review and show the average change. *(M1/M3)*
-7. **Workbench** - run blocks from `test_queries.sql`, `transactions_demo.sql` (ROLLBACK restores the room count),
-   and `indexing_performance.sql` (EXPLAIN `ALL` → `ref`). Show `docs/indexing_report.md`. *(M3)*
+6. **Open Admin tab side-by-side** (tourist tab stays signed in!) - log in as admin, show analytics dashboard (5 clean charts), *Categories* (icons beside names), ask **Admin Assistant** `"how many payments are pending?"` (live count in Indian rupees), inspect *SQL views* & *Audit log*, and hide a review to watch the rating update. *(M1/M3)*
+7. **Database & SQLite snapshot** - open `backend/data/smart_tourism.db` in VS Code / DB Browser to show all 22 relational tables and 7 `view_*` snapshots quickly, then run blocks from `test_queries.sql`, `transactions_demo.sql`, and `indexing_performance.sql` in Workbench. *(M3)*
 8. **Security** - `SHOW GRANTS FOR 'st_app'@'localhost' USING 'st_role_app';`, try `DROP TABLE` as `st_app` (denied). *(M3)*
 
 ## Likely viva questions (short answers)
@@ -59,5 +57,7 @@ procedure/view, `entities.py` and the API docs in the **same** pull request; run
 - *How do you stop double booking?* Pessimistic row lock (`FOR UPDATE`) inside a transaction + CHECK constraint; the alternative optimistic approach (`UPDATE … WHERE available_rooms >= 1`, check `ROW_COUNT()`) is shown in `concurrency_demo.sql`.
 - *Which isolation level?* InnoDB default REPEATABLE READ; locking reads (`FOR UPDATE`) always read the latest committed row.
 - *Why triggers for ratings instead of computing AVG each time?* Listings read ratings constantly; triggers keep a cached value consistent on every insert/update/delete of a review.
-- *Is the recommendation ML?* No - a transparent weighted score with documented weights, eligibility rules and tie-breaks (`docs/algorithms.md`).
+- *Why are there both `backend/models/` and `backend/model/`?* `models/` is the SQLAlchemy database access layer (`db.py`, `entities.py`), while `model/` holds all ML trainers, loaders, `.joblib` files, and `recommender_metrics.json`; `data/` stores the synthetic CSVs and `smart_tourism.db` snapshot.
+- *Is the recommendation ML?* Yes — 4 `scikit-learn` `LinearRegression(positive=True)` models learn the normalized weights from clearly labeled **synthetic preference datasets** (`backend/data/synthetic/`, 9,600 rows) with documented R² / 5-fold CV / MAE / RMSE (`docs/algorithms.md`, `GET /api/recommendations/model`), keeping every score explainable.
+- *How does the chatbot work?* It is a hybrid pipeline: `TF-IDF + LogisticRegression` intent classifier + entity extractor + live MySQL queries (`ADMIN`-guarded on `/admin/*`) + TF-IDF RAG doc search + optional Gemini/Ollama/OpenAI-compatible LLM.
 - *How are passwords stored?* PBKDF2-SHA256 with a random salt (werkzeug); the API never returns hashes.
